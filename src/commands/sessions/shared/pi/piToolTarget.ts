@@ -1,4 +1,4 @@
-import { piRecord } from "./piRecord";
+import { asRecord } from "../asRecord";
 
 const MAX_LENGTH = 4000;
 
@@ -16,7 +16,7 @@ const TARGET_KEYS = [
 ];
 
 export function piToolTarget(args: unknown): string {
-	const input = piRecord(args);
+	const input = asRecord(args) ?? {};
 	const target =
 		TARGET_KEYS.map((key) => input[key])
 			.filter((value) => typeof value === "string")

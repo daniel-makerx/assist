@@ -1,4 +1,4 @@
-import { toolTarget } from "../../commands/sessions/shared/toolTarget";
+import { piToolTarget } from "../../commands/sessions/shared/pi/piToolTarget";
 import { piContentBlocks, piContentText } from "./piContentText";
 import { piToolOperations } from "./piToolOperations";
 import type { ConversationEvent } from "./types";
@@ -11,7 +11,7 @@ function toolEvent(block: Entry, at?: string): ConversationEvent {
 	return {
 		kind: "tool",
 		tool,
-		target: toolTarget(toolInput),
+		target: piToolTarget(toolInput),
 		operations: piToolOperations({ toolName: tool, toolInput }),
 		at,
 	};

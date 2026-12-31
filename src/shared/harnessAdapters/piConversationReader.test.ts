@@ -77,6 +77,17 @@ describe("piConversationReader", () => {
 		});
 	});
 
+	it("keeps a long command whole, with its line breaks", () => {
+		const command = `npm test -- \\\n  ${"a".repeat(200)}`;
+		const content = [
+			{ type: "toolCall", name: "bash", arguments: { command } },
+		];
+
+		expect(
+			reader.events([message({ role: "assistant", content })]),
+		).toMatchObject([{ kind: "tool", tool: "bash", target: command }]);
+	});
+
 	it("leaves the model's thinking and the system prompt out of the transcript", () => {
 		const text = JSON.stringify(reader.events(session));
 

@@ -51,6 +51,16 @@ describe("ToolRunRow", () => {
 		expect(screen.queryByText("rm -rf dist")).toBeNull();
 	});
 
+	it("shortens a long pi command to one line, revealing all of it on click", () => {
+		const command = `npm test -- ${"a".repeat(200)} \\\n  --run`;
+		render(<ToolRunRow calls={[call("bash", command, "a")]} />);
+		const line = screen.getByRole("button");
+		expect(line.textContent).toBe(`bash${command.slice(0, 40)}…`);
+
+		fireEvent.click(line);
+		expect(line.nextElementSibling?.textContent).toBe(command);
+	});
+
 	it("names a file tool's file, revealing its full path on click", () => {
 		render(<ToolRunRow calls={[call("Read", "src/deep/a.ts", "a")]} />);
 		const line = screen.getByRole("button", { name: /Read\s*a\.ts/ });

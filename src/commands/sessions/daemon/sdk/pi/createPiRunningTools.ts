@@ -1,6 +1,6 @@
 import { activityTarget } from "../../../shared/activityTarget";
 import type { PiRecord } from "./piRecord";
-import { piToolTarget } from "./piToolTarget";
+import { piToolTarget } from "../../../shared/pi/piToolTarget";
 
 type RunningTool = { label: string; startedAt: number };
 
