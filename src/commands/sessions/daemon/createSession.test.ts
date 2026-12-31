@@ -2,9 +2,13 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createSession } from "./createSession";
+import { spawnPiRpc } from "./sdk/pi/spawnPiRpc";
 import { spawnPty } from "./spawnPty";
 
 vi.mock("./spawnPty", () => ({ spawnPty: vi.fn(() => ({ fake: "pty" })) }));
+vi.mock("./sdk/pi/spawnPiRpc", () => ({
+	spawnPiRpc: vi.fn(() => ({ fake: "pi" })),
+}));
 
 vi.mock("../../../shared/codexSessionEnvArgs", () => ({
 	codexSessionEnvArgs: vi.fn(() => []),
@@ -77,15 +81,24 @@ describe("createSession", () => {
 		expect(spawnedArgs()).not.toContain("--no-daemon");
 	});
 
-	it("adds no approvals flag to a pi launch", () => {
-		createSession("3", {
+	it("drives a pi launch from the daemon rather than a terminal", () => {
+		const session = createSession("3", {
 			prompt: "go",
 			cwd: "/repo",
-			auto: true,
 			harness: "pi",
+			model: "qwen",
 		});
 
-		expect(spawnedArgs()).toEqual(["pi", "--tui-mode", "regular", "go"]);
+		expect(spawnPiRpc).toHaveBeenCalledWith(
+			expect.objectContaining({
+				prompt: "go",
+				cwd: "/repo",
+				sessionId: "3",
+				model: "qwen",
+			}),
+		);
+		expect(session.pty).toEqual({ fake: "pi" });
+		expect(spawnPtyMock).not.toHaveBeenCalled();
 	});
 
 	it("still appends the design system prompt for a design launch", () => {

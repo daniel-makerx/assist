@@ -112,7 +112,7 @@ const EXPECTED_MATRIX: Record<string, Record<string, boolean>> = {
 		"claude-sdk": true,
 		codex: true,
 		"codex-sdk": true,
-		pi: false,
+		pi: true,
 		fake: true,
 	},
 	transcriptStatus: {
@@ -120,7 +120,7 @@ const EXPECTED_MATRIX: Record<string, Record<string, boolean>> = {
 		"claude-sdk": true,
 		codex: true,
 		"codex-sdk": true,
-		pi: false,
+		pi: true,
 		fake: true,
 	},
 	transcriptTitle: {
@@ -136,7 +136,7 @@ const EXPECTED_MATRIX: Record<string, Record<string, boolean>> = {
 		"claude-sdk": true,
 		codex: true,
 		"codex-sdk": true,
-		pi: false,
+		pi: true,
 		fake: true,
 	},
 	writeAttribution: {
@@ -144,7 +144,7 @@ const EXPECTED_MATRIX: Record<string, Record<string, boolean>> = {
 		"claude-sdk": true,
 		codex: true,
 		"codex-sdk": true,
-		pi: false,
+		pi: true,
 		fake: true,
 	},
 	diffComments: {
@@ -160,7 +160,7 @@ const EXPECTED_MATRIX: Record<string, Record<string, boolean>> = {
 		"claude-sdk": true,
 		codex: true,
 		"codex-sdk": true,
-		pi: false,
+		pi: true,
 		fake: true,
 	},
 	usageLimits: {
@@ -312,7 +312,7 @@ const EXPECTED_MATRIX: Record<string, Record<string, boolean>> = {
 		"claude-sdk": true,
 		codex: true,
 		"codex-sdk": true,
-		pi: false,
+		pi: true,
 		fake: true,
 	},
 	activitySessionEnrichment: {
@@ -320,7 +320,7 @@ const EXPECTED_MATRIX: Record<string, Record<string, boolean>> = {
 		"claude-sdk": true,
 		codex: true,
 		"codex-sdk": true,
-		pi: false,
+		pi: true,
 		fake: true,
 	},
 	interruptedTaskRestore: {

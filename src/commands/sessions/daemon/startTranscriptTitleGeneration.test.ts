@@ -1,4 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type * as harnessAdapterModule from "../../../shared/harnessAdapters/harnessAdapter";
+import { unsupported } from "../../../shared/harnessAdapters/unsupported";
+import type { HarnessKind } from "../../../shared/harnesses";
+import { fakeHarnessMock } from "../../../test/mocks/fakeHarnessMock";
 import { makeSession } from "../../../test/mothers/makeSession";
 import { findTranscriptPathSync } from "../shared/findTranscriptPathSync";
 import { contextAfterReference } from "../summarise/contextAfterReference";
@@ -8,6 +12,23 @@ import { generateSessionTitle } from "./generateSessionTitle";
 import { scanTranscriptForTitle } from "./scanTranscriptForTitle";
 import { startTranscriptTitleGeneration } from "./startTranscriptTitleGeneration";
 import type { Session } from "./types";
+
+const mute = vi.hoisted(() => ({ kind: "mute" as HarnessKind }));
+
+vi.mock("../../../shared/harnessAdapters/harnessAdapter", async (original) => {
+	const actual = await original<typeof harnessAdapterModule>();
+	const fake = fakeHarnessMock();
+	const capabilities = {
+		...fake.capabilities,
+		"transcript.read": unsupported("no transcripts here", "pick another"),
+	};
+	return {
+		harnessAdapter: (kind: HarnessKind | undefined) =>
+			kind === mute.kind
+				? { ...fake, kind, capabilities }
+				: actual.harnessAdapter(kind),
+	};
+});
 
 vi.mock("./daemonLog", () => ({ daemonLog: vi.fn() }));
 vi.mock("./generateSessionTitle", () => ({
@@ -276,7 +297,7 @@ describe("startTranscriptTitleGeneration", () => {
 		startTranscriptTitleGeneration(
 			makeSession({
 				commandType: "claude",
-				harness: "pi",
+				harness: mute.kind,
 				cwd: "/r",
 				harnessSessionId: "p",
 			}),

@@ -14,6 +14,9 @@ vi.mock("./sdk/claude/spawnClaudeSdk", () => ({
 }));
 vi.mock("./daemonLog", () => ({ daemonLog: vi.fn() }));
 vi.mock("./spawnPty", () => ({ spawnPty: vi.fn(() => "assist-pty") }));
+vi.mock("./sdk/spawnSdkWorkflow", () => ({
+	spawnSdkWorkflow: vi.fn(() => ({ sdk: {} })),
+}));
 vi.mock("./hasTranscriptOnDisk", () => ({
 	hasTranscriptOnDisk: vi.fn(() => true),
 }));
@@ -30,12 +33,11 @@ import { restoreBase } from "./restoreBase";
 import { restoreInteractiveSession } from "./restoreInteractiveSession";
 import { spawnClaude } from "./spawnClaude";
 import { spawnClaudeSdk } from "./sdk/claude/spawnClaudeSdk";
+import { spawnSdkWorkflow } from "./sdk/spawnSdkWorkflow";
 import { spawnCodex } from "./spawnCodex";
-import { spawnPty } from "./spawnPty";
 
 const mockSpawnClaude = spawnClaude as unknown as MockInstance;
 const mockSpawnCodex = spawnCodex as unknown as MockInstance;
-const mockSpawnPty = spawnPty as unknown as MockInstance;
 const mockHasTranscriptOnDisk = hasTranscriptOnDisk as unknown as MockInstance;
 
 function persistedSession(
@@ -153,7 +155,8 @@ describe("restoreInteractiveSession", () => {
 			);
 
 			expect(mockSpawnClaude).not.toHaveBeenCalled();
-			expect(mockSpawnPty).toHaveBeenCalledWith(
+			expect(spawnSdkWorkflow).toHaveBeenCalledWith(
+				"pi",
 				["assist", "refine", "--harness", "pi", "a279"],
 				"/repo",
 				"1",

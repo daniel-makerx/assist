@@ -11,7 +11,7 @@ vi.mock("./spawnPty", () => ({ spawnPty: vi.fn() }));
 describe("spawnAssistProcess", () => {
 	beforeEach(() => vi.clearAllMocks());
 
-	it.each(["claude-sdk", "codex-sdk"] as const)(
+	it.each(["claude-sdk", "codex-sdk", "pi"] as const)(
 		"runs a %s workflow without a terminal",
 		(harness) => {
 			vi.mocked(assistArgsHarness).mockReturnValue(harness);
@@ -27,7 +27,7 @@ describe("spawnAssistProcess", () => {
 		},
 	);
 
-	it.each(["claude", "codex", "pi", undefined] as const)(
+	it.each(["claude", "codex", undefined] as const)(
 		"runs a %s workflow in a terminal",
 		(harness) => {
 			vi.mocked(assistArgsHarness).mockReturnValue(harness);

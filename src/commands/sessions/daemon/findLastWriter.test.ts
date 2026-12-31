@@ -1,6 +1,7 @@
 import type { IPty } from "node-pty";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type * as harnessAdapterModule from "../../../shared/harnessAdapters/harnessAdapter";
+import { unsupported } from "../../../shared/harnessAdapters/unsupported";
 import type { HarnessKind } from "../../../shared/harnesses";
 import { fakeHarnessMock } from "../../../test/mocks/fakeHarnessMock";
 import { makeSession } from "../../../test/mothers/makeSession";
@@ -10,12 +11,22 @@ import type { Session } from "./types";
 
 const fake = fakeHarnessMock();
 const FAKE = "fake" as HarnessKind;
+const mute = {
+	...fake,
+	capabilities: {
+		...fake.capabilities,
+		"transcript.read": unsupported("no transcripts here", "pick another"),
+	},
+};
+const MUTE = "mute" as HarnessKind;
 
 vi.mock("../../../shared/harnessAdapters/harnessAdapter", async (original) => {
 	const actual = await original<typeof harnessAdapterModule>();
 	return {
-		harnessAdapter: (kind: HarnessKind | undefined) =>
-			(kind as string) === "fake" ? fake : actual.harnessAdapter(kind),
+		harnessAdapter: (kind: HarnessKind | undefined) => {
+			if (kind === MUTE) return mute;
+			return (kind as string) === "fake" ? fake : actual.harnessAdapter(kind);
+		},
 	};
 });
 vi.mock("../shared/readTranscriptTail", () => ({
@@ -108,7 +119,7 @@ describe("findLastWriter", () => {
 				transcriptPathKey: "claude:c-1",
 			}),
 			live({ id: "x", harness: "codex" }),
-			live({ id: "p", harness: "pi", harnessSessionId: "p-1" }),
+			live({ id: "m", harness: MUTE, harnessSessionId: "m-1" }),
 		];
 
 		expect(await findLastWriter(sessions, target)).toBe("c");

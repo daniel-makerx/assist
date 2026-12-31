@@ -5,12 +5,16 @@ import { makeSession } from "../../../test/mothers/makeSession";
 vi.mock("./spawnClaude", () => ({ spawnClaude: vi.fn(() => "claude-pty") }));
 vi.mock("./spawnCodex", () => ({ spawnCodex: vi.fn(() => "codex-pty") }));
 vi.mock("./spawnPty", () => ({ spawnPty: vi.fn(() => "assist-pty") }));
+vi.mock("./sdk/spawnSdkWorkflow", () => ({
+	spawnSdkWorkflow: vi.fn(() => "workflow"),
+}));
 vi.mock("./hasTranscriptOnDisk", () => ({ hasTranscriptOnDisk: () => true }));
 vi.mock("../shared/codex/hasCodexRolloutSync", () => ({
 	hasCodexRolloutSync: () => true,
 }));
 
 import { respawnPlan } from "./respawnPlan";
+import { spawnSdkWorkflow } from "./sdk/spawnSdkWorkflow";
 import { spawnClaude } from "./spawnClaude";
 import { spawnCodex } from "./spawnCodex";
 import { spawnPty } from "./spawnPty";
@@ -20,6 +24,7 @@ type Fixture = {
 	identity: { claudeSessionId?: string; harnessSessionId?: string };
 	wrappedResume: { id: string } | { reason: string };
 	wrappedResumeArgs: string[];
+	wrapped: "terminal" | "driven";
 	direct: "claude" | "codex" | "none";
 };
 
@@ -29,6 +34,7 @@ const fixtures: Fixture[] = [
 		identity: { claudeSessionId: "conv-1" },
 		wrappedResume: { id: "conv-1" },
 		wrappedResumeArgs: ["--resume-session", "conv-1"],
+		wrapped: "terminal",
 		direct: "claude",
 	},
 	{
@@ -36,6 +42,7 @@ const fixtures: Fixture[] = [
 		identity: { harnessSessionId: "conv-1" },
 		wrappedResume: { id: "conv-1" },
 		wrappedResumeArgs: ["--resume-session", "conv-1"],
+		wrapped: "terminal",
 		direct: "codex",
 	},
 	{
@@ -43,6 +50,7 @@ const fixtures: Fixture[] = [
 		identity: {},
 		wrappedResume: { reason: "pi sessions cannot be resumed yet" },
 		wrappedResumeArgs: [],
+		wrapped: "driven",
 		direct: "none",
 	},
 ];
@@ -80,7 +88,11 @@ describe.each(fixtures)("restart conformance on $harness", (fixture) => {
 
 			plan?.spawn();
 
-			expect(vi.mocked(spawnPty).mock.calls[0][0]).toEqual([
+			const spawnedArgs =
+				fixture.wrapped === "driven"
+					? vi.mocked(spawnSdkWorkflow).mock.calls[0][1]
+					: vi.mocked(spawnPty).mock.calls[0][0];
+			expect(spawnedArgs).toEqual([
 				"assist",
 				...assistArgs(fixture.harness),
 				...fixture.wrappedResumeArgs,

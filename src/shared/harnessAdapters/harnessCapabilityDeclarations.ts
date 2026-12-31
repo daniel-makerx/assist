@@ -146,14 +146,10 @@ export const harnessCapabilityDeclarations: Record<
 			"start a fresh session on the other node",
 			"a696",
 		),
-		"conversation.id": unsupported(
-			"assist records no conversation id for pi sessions",
-			"comment from the session's own diff panel; a standalone /diff link cannot find a pi session",
-			"a696",
-		),
+		"conversation.id": supported,
 		"conversation.preassignId": unsupported(
-			"pi does not accept a caller-assigned conversation id",
-			"the session card tracks pi without a conversation id",
+			"pi accepts a caller-assigned conversation id, but assist binds the one pi reports once it starts",
+			"the session card binds to the pi conversation when pi reports it",
 		),
 		"systemPrompt.append": unsupported(
 			"assist has not verified a pi flag that appends a system prompt at launch and on resume",
@@ -175,11 +171,7 @@ export const harnessCapabilityDeclarations: Record<
 			"deliver the HTML file and review it in chat; start the design session with Claude for preview-pane review rounds",
 			"a1567",
 		),
-		"transcript.read": unsupported(
-			"assist cannot read pi conversation transcripts yet",
-			"pi session cards show no message previews or transcript-derived status and title; pick Claude or Codex for those",
-			"a696",
-		),
+		"transcript.read": supported,
 		"oneShot.text": unsupported(
 			"assist has no headless pi one-shot yet",
 			"the derived fallback is used instead (slug from the description, no generated title); set harness.engine to claude or codex for generated suggestions",
@@ -227,10 +219,7 @@ export const harnessCapabilityDeclarations: Record<
 			"pi bundles no skill that audits prompts",
 			"Suggest shortening still proposes shorter rules; run it on Claude to audit them first",
 		),
-		"session.driven": unsupported(
-			"pi runs in a terminal the daemon mirrors rather than a session the daemon drives",
-			"pi sessions use the terminal; pick Claude (SDK) for a driven session",
-		),
+		"session.driven": supported,
 		"tasks.background": unsupported(
 			"pi reports no background tasks to assist",
 			"pi sessions show no background-task rows",

@@ -1,6 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { watch } from "node:fs";
 import type * as fsMockModule from "../../../test/mocks/fsMock";
+import type * as harnessAdapterModule from "../../../shared/harnessAdapters/harnessAdapter";
+import { unsupported } from "../../../shared/harnessAdapters/unsupported";
+import type { HarnessKind } from "../../../shared/harnesses";
+import { fakeHarnessMock } from "../../../test/mocks/fakeHarnessMock";
 import { makeSession } from "../../../test/mothers/makeSession";
 import { findCodexRolloutPathSync } from "../shared/codex/findCodexRolloutPathSync";
 import { daemonLog } from "./daemonLog";
@@ -14,6 +18,23 @@ vi.mock("node:fs", async () =>
 		await vi.importActual<typeof fsMockModule>("../../../test/mocks/fsMock")
 	).fsMock(),
 );
+
+const mute = vi.hoisted(() => ({ kind: "mute" as HarnessKind }));
+
+vi.mock("../../../shared/harnessAdapters/harnessAdapter", async (original) => {
+	const actual = await original<typeof harnessAdapterModule>();
+	const fake = fakeHarnessMock();
+	const capabilities = {
+		...fake.capabilities,
+		"transcript.read": unsupported("no transcripts here", "pick another"),
+	};
+	return {
+		harnessAdapter: (kind: HarnessKind | undefined) =>
+			kind === mute.kind
+				? { ...fake, kind, capabilities }
+				: actual.harnessAdapter(kind),
+	};
+});
 
 vi.mock("./ensureProjectDirExists", () => ({
 	ensureProjectDirExists: vi.fn(() => true),
@@ -226,7 +247,11 @@ describe("watchTranscript", () => {
 	});
 
 	it("logs once and watches nothing for a harness that cannot read transcripts", () => {
-		const s = makeSession({ id: "9", cwd: "/home/me/repo", harness: "pi" });
+		const s = makeSession({
+			id: "9",
+			cwd: "/home/me/repo",
+			harness: mute.kind,
+		});
 
 		watchTranscript(s, vi.fn(), vi.fn());
 		watchTranscript(s, vi.fn(), vi.fn());
@@ -236,10 +261,6 @@ describe("watchTranscript", () => {
 			vi
 				.mocked(daemonLog)
 				.mock.calls.filter(([line]) => line.includes("transcript not read")),
-		).toEqual([
-			[
-				"session 9 transcript not read: assist cannot read pi conversation transcripts yet",
-			],
-		]);
+		).toEqual([["session 9 transcript not read: no transcripts here"]]);
 	});
 });

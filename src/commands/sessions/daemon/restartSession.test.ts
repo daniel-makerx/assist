@@ -20,6 +20,13 @@ vi.mock("./spawnPty", async () => {
 	return { spawnPty: vi.fn(() => makePty().pty) };
 });
 
+vi.mock("./sdk/spawnSdkWorkflow", async () => {
+	const { makePty } = await vi.importActual<typeof makePtyModule>(
+		"../../../test/mothers/makePty",
+	);
+	return { spawnSdkWorkflow: vi.fn(() => makePty().pty) };
+});
+
 vi.mock("./hasTranscriptOnDisk", () => ({
 	hasTranscriptOnDisk: vi.fn(() => true),
 }));

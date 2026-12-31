@@ -4,6 +4,7 @@ import { hasCodexRolloutSync } from "../shared/codex/hasCodexRolloutSync";
 import { findTranscriptPathSync } from "../shared/findTranscriptPathSync";
 import type { PersistedSession } from "./loadPersistedSessions";
 import { restoreSession } from "./restoreSession";
+import { spawnSdkWorkflow } from "./sdk/spawnSdkWorkflow";
 import { spawnClaude } from "./spawnClaude";
 import { spawnCodex } from "./spawnCodex";
 import { spawnPty } from "./spawnPty";
@@ -20,6 +21,10 @@ vi.mock("./daemonLog", () => ({ daemonLog: vi.fn() }));
 
 vi.mock("./spawnPty", () => ({
 	spawnPty: vi.fn(() => ({ fake: "pty" })),
+}));
+
+vi.mock("./sdk/spawnSdkWorkflow", () => ({
+	spawnSdkWorkflow: vi.fn(() => ({ fake: "workflow" })),
 }));
 
 vi.mock("../shared/findTranscriptPathSync", () => ({
@@ -301,7 +306,8 @@ describe("restoreSession", () => {
 			assistArgs: ["refine", "--once", "--harness", "pi", "a42"],
 		});
 
-		expect(spawnPtyMock).toHaveBeenCalledWith(
+		expect(spawnSdkWorkflow).toHaveBeenCalledWith(
+			"pi",
 			["assist", "refine", "--once", "--harness", "pi", "a42"],
 			"/home/user/repo",
 			"1",

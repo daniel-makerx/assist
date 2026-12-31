@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { claudeConversationReader } from "../../../shared/harnessAdapters/claudeConversationReader";
 import { codexConversationReader } from "../../../shared/harnessAdapters/codexConversationReader";
 import type * as harnessAdapterModule from "../../../shared/harnessAdapters/harnessAdapter";
+import { unsupported } from "../../../shared/harnessAdapters/unsupported";
 import type { HarnessKind } from "../../../shared/harnesses";
 import { fakeHarnessMock } from "../../../test/mocks/fakeHarnessMock";
 import { readTranscriptTail } from "../shared/readTranscriptTail";
@@ -11,12 +12,22 @@ import { transcriptCommits } from "./transcriptCommits";
 
 const fake = fakeHarnessMock();
 const FAKE = "fake" as HarnessKind;
+const mute = {
+	...fake,
+	capabilities: {
+		...fake.capabilities,
+		"transcript.read": unsupported("no transcripts here", "pick another"),
+	},
+};
+const MUTE = "mute" as HarnessKind;
 
 vi.mock("../../../shared/harnessAdapters/harnessAdapter", async (original) => {
 	const actual = await original<typeof harnessAdapterModule>();
 	return {
-		harnessAdapter: (kind: HarnessKind | undefined) =>
-			(kind as string) === "fake" ? fake : actual.harnessAdapter(kind),
+		harnessAdapter: (kind: HarnessKind | undefined) => {
+			if (kind === MUTE) return mute;
+			return (kind as string) === "fake" ? fake : actual.harnessAdapter(kind);
+		},
 	};
 });
 vi.mock("./execGit", () => ({ execGit: vi.fn() }));
@@ -161,10 +172,10 @@ describe("transcriptCommits", () => {
 	});
 
 	it("finds nothing for a harness that cannot read transcripts", async () => {
-		transcripts.set("/pi/p.jsonl", [claudeResult("[b 1111111] x")]);
+		transcripts.set("/fake/p.log", [claudeResult("[b 1111111] x")]);
 
 		expect(
-			await transcriptCommits("/repo", { conversationId: "p", harness: "pi" }),
+			await transcriptCommits("/repo", { conversationId: "p", harness: MUTE }),
 		).toEqual([]);
 		expect(readTranscriptTail).not.toHaveBeenCalled();
 	});
