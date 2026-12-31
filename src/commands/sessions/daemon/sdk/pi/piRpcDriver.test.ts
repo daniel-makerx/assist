@@ -1,9 +1,8 @@
 import type * as childProcess from "node:child_process";
-import { EventEmitter } from "node:events";
-import { PassThrough } from "node:stream";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { SdkSessionEvent } from "../../../../../shared/harnessAdapters/types";
 import { daemonLog } from "../../daemonLog";
+import { fakePi, type PiCommand } from "./fakePi";
 import { spawnPiRpc } from "./spawnPiRpc";
 
 const spawned = vi.hoisted(() => ({ spawn: vi.fn() }));
@@ -18,40 +17,6 @@ vi.mock("../../sessionBinDirs", () => ({ sessionBinDirs: () => [] }));
 vi.mock("../../resolvePtyCommand", () => ({
 	resolvePtyCommand: ([file, ...args]: string[]) => ({ file, args }),
 }));
-
-type Command = Record<string, unknown> & { id: string; type: string };
-
-function fakePi() {
-	const child = Object.assign(new EventEmitter(), {
-		pid: undefined as number | undefined,
-		exitCode: null as number | null,
-		signalCode: null,
-		stdin: new PassThrough(),
-		stdout: new PassThrough(),
-		stderr: new PassThrough(),
-		kill: vi.fn(),
-	});
-	const received: Command[] = [];
-	child.stdin.setEncoding("utf8");
-	child.stdin.on("data", (chunk: string) => {
-		for (const line of chunk.split("\n").filter(Boolean))
-			received.push(JSON.parse(line));
-	});
-	const emit = (record: Record<string, unknown>) =>
-		child.stdout.write(`${JSON.stringify(record)}\n`);
-	return {
-		child,
-		emit,
-		commands: (type: string) => received.filter((c) => c.type === type),
-		reply: (command: Command, response: Record<string, unknown> = {}) =>
-			emit({ type: "response", id: command.id, success: true, ...response }),
-		exit: (code: number) => {
-			child.exitCode = code;
-			child.emit("exit", code, null);
-			child.emit("close", code, null);
-		},
-	};
-}
 
 let pi: ReturnType<typeof fakePi>;
 
@@ -68,7 +33,7 @@ function start(opts: Parameters<typeof spawnPiRpc>[0] = {}) {
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 5));
 
-async function command(type: string, index = 0): Promise<Command> {
+async function command(type: string, index = 0): Promise<PiCommand> {
 	await vi.waitFor(() =>
 		expect(pi.commands(type).length).toBeGreaterThan(index),
 	);
@@ -200,19 +165,6 @@ describe("piRpcDriver", () => {
 		await flush();
 
 		expect(statuses().at(-1)).toBe("waiting");
-	});
-
-	it("cancels a dialog so pi carries on, and leaves notifications alone", async () => {
-		start({ prompt: "hi" });
-		await startTurn();
-		const request = { type: "extension_ui_request" };
-		pi.emit({ ...request, id: "n1", method: "notify", message: "hey" });
-		pi.emit({ ...request, id: "d1", method: "select", title: "Run it?" });
-
-		await command("extension_ui_response");
-		expect(pi.commands("extension_ui_response")).toEqual([
-			{ type: "extension_ui_response", id: "d1", cancelled: true },
-		]);
 	});
 
 	it("ends the session and logs the exit code and stderr when pi dies mid-turn", async () => {
