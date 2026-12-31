@@ -14,6 +14,7 @@ export function useActivityRow(session: SessionInfo) {
 		activity && !session.sdkInterrupting
 			? session.sdkActivityElapsed
 			: undefined,
+		activity,
 	);
 	if (!activity) return undefined;
 	return {

@@ -117,6 +117,28 @@ describe("piRpcDriver", () => {
 		]);
 	});
 
+	it("restarts the elapsed time at each step without reporting deltas", async () => {
+		const { events } = start({ prompt: "hi" });
+		await startTurn();
+		const update = (type: string) =>
+			pi.emit({ type: "message_update", assistantMessageEvent: { type } });
+		update("thinking_start");
+		update("thinking_delta");
+		update("thinking_delta");
+		update("text_start");
+		await flush();
+
+		expect(
+			events.filter((e) => e.kind === "activity" || e.kind === "elapsed"),
+		).toEqual([
+			{ kind: "activity", text: "Working · Thinking" },
+			{ kind: "elapsed", seconds: 0 },
+			{ kind: "activity", text: "Working · Writing reply" },
+			{ kind: "elapsed", seconds: null },
+			{ kind: "elapsed", seconds: 0 },
+		]);
+	});
+
 	it("sends a follow-up to the same pi process", async () => {
 		const { session, statuses } = start({ prompt: "one" });
 		await startTurn();

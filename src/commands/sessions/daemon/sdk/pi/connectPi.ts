@@ -6,9 +6,9 @@ import { createPiConversation } from "./createPiConversation";
 import { createPiDialogs } from "./createPiDialogs";
 import { createPiModelReporter } from "./createPiModelReporter";
 import { createPiRpc } from "./createPiRpc";
+import { createPiTurnEvents } from "./createPiTurnEvents";
 import { createPiTurns } from "./createPiTurns";
 import { logPiProblem } from "./logPiProblem";
-import { piEventTurnEvents } from "./piEventTurnEvents";
 
 /** Routes the records pi writes to the parts of the driver that follow them. */
 export function connectPi(
@@ -16,13 +16,14 @@ export function connectPi(
 	{ opts, label, control }: DrivenSessionContext,
 	push: (...events: DrivenTurnEvent[]) => void,
 ) {
+	const turnEvents = createPiTurnEvents();
 	const modelEvents = createPiModelReporter();
 	const { request, write, close } = createPiRpc(child, label, (record) => {
 		turns.observe(record);
 		dialogs.observe(record);
 		contextUsage.observe(record);
 		logPiProblem(record, label);
-		push(...piEventTurnEvents(record), ...modelEvents(record));
+		push(...turnEvents(record), ...modelEvents(record));
 	});
 	const dialogs = createPiDialogs(label, opts.sessionId, write);
 	const contextUsage = createPiContextReporter(label, opts.sessionId, request);

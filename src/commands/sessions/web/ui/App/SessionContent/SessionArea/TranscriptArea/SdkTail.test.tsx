@@ -150,6 +150,32 @@ describe("SdkTail", () => {
 		);
 	});
 
+	it("restarts the elapsed time when only the activity changes", () => {
+		vi.useFakeTimers();
+		const tail = (sdkActivity: string) => (
+			<SdkTail
+				session={makeSessionInfo({
+					sdk: true,
+					status: "running",
+					sdkActivity,
+					sdkActivityElapsed: 0,
+				})}
+			/>
+		);
+		const { rerender } = render(tail("Working · Thinking"));
+		act(() => vi.advanceTimersByTime(5000));
+		expect(screen.getByRole("status").textContent).toContain("Thinking · 5s");
+
+		rerender(tail("Working · Writing reply"));
+		expect(screen.getByRole("status").textContent).toContain(
+			"Writing reply · 0s",
+		);
+		act(() => vi.advanceTimersByTime(2000));
+		expect(screen.getByRole("status").textContent).toContain(
+			"Writing reply · 2s",
+		);
+	});
+
 	it("shows the leaf process command and IO rate after the elapsed time", () => {
 		render(
 			<SdkTail
