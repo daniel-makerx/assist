@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { makeSession } from "../../../test/mothers/makeSession";
+import { daemonLog } from "./daemonLog";
 import { createSdkSessionProcess } from "./sdk/createSdkSessionProcess";
 import { wireSdkEvents } from "./wireSdkEvents";
 
@@ -34,6 +35,17 @@ describe("wireSdkEvents", () => {
 		control.emit({ kind: "activity", text: null });
 		expect(session.sdkActivity).toBeUndefined();
 		expect(notify).toHaveBeenCalledTimes(2);
+	});
+
+	it("logs a long multi-line activity as one short line, but keeps it whole", () => {
+		const { control, session } = sdkSession("running");
+		const text = `Working · bash\nnpm test \\\n  ${"a".repeat(500)}`;
+		control.emit({ kind: "activity", text });
+		expect(session.sdkActivity).toBe(text);
+		const line = vi.mocked(daemonLog).mock.lastCall?.[0] ?? "";
+		expect(line).toContain("sdk activity: Working · bash npm test");
+		expect(line).not.toContain("\n");
+		expect(line.length).toBeLessThan(160);
 	});
 
 	it("unlocks the composer once the resume completes", () => {

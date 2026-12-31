@@ -17,7 +17,7 @@ export function createPiTurnEvents() {
 	const toolStep = (): DrivenTurnEvent[] => {
 		const tool = tools.latest();
 		return tool
-			? step(tool.name, (Date.now() - tool.startedAt) / 1000)
+			? step(tool.label, (Date.now() - tool.startedAt) / 1000)
 			: step();
 	};
 	/* why: `agent_end` can be followed by a retry, a compaction or a queued

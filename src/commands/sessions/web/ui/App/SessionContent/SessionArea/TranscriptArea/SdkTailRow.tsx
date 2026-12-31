@@ -1,6 +1,8 @@
 import Box from "@mui/material/Box";
+import { activityTarget } from "../../../../../../shared/activityTarget";
 import { SDK_TAIL_SEPARATOR, SdkTailDetail } from "./SdkTailDetail";
 import { SdkTailDots } from "./SdkTailDots";
+import { SdkTargetRow } from "./SdkTargetRow";
 import { sessionTextSize } from "../../../sessionTextSize";
 
 const rowSx = {
@@ -22,6 +24,24 @@ export function SdkTailRow({
 	suffix?: string;
 	process?: { command: string; rate?: string; idle?: string };
 }) {
+	const processDetail = process && (
+		<SdkTailDetail
+			text={process.command}
+			rate={process.rate}
+			idle={process.idle}
+		/>
+	);
+	const { step, target } = activityTarget.split(text);
+	if (target)
+		return (
+			<SdkTargetRow
+				key={text}
+				step={step}
+				target={target}
+				suffix={suffix}
+				process={processDetail}
+			/>
+		);
 	const split = text.indexOf(SDK_TAIL_SEPARATOR);
 	const lead = split === -1 ? text : text.slice(0, split);
 	const detail =
@@ -33,13 +53,7 @@ export function SdkTailRow({
 				{lead}
 				{detail && <SdkTailDetail text={detail} />}
 				{suffix && `${SDK_TAIL_SEPARATOR}${suffix}`}
-				{process && (
-					<SdkTailDetail
-						text={process.command}
-						rate={process.rate}
-						idle={process.idle}
-					/>
-				)}
+				{processDetail}
 			</span>
 		</Box>
 	);

@@ -3,6 +3,7 @@ import type { Session } from "./createSession";
 import { applySdkQueued } from "./applySdkQueued";
 import { applySdkTaskList } from "./applySdkTaskList";
 import { daemonLog } from "./daemonLog";
+import { sdkActivityLogText } from "./sdkActivityLogText";
 
 export function applySdkViewEvent(
 	session: Session,
@@ -10,7 +11,9 @@ export function applySdkViewEvent(
 ): void {
 	if (event.kind === "activity") {
 		session.sdkActivity = event.text ?? undefined;
-		daemonLog(`session ${session.id} sdk activity: ${event.text ?? "cleared"}`);
+		daemonLog(
+			`session ${session.id} sdk activity: ${sdkActivityLogText(event.text)}`,
+		);
 	} else if (event.kind === "elapsed") {
 		session.sdkActivityElapsed = event.seconds ?? undefined;
 	} else if (event.kind === "process") {

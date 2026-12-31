@@ -1,6 +1,8 @@
+import { activityTarget } from "../../../shared/activityTarget";
 import type { PiRecord } from "./piRecord";
+import { piToolTarget } from "./piToolTarget";
 
-type RunningTool = { name: string; startedAt: number };
+type RunningTool = { label: string; startedAt: number };
 
 /** Follows the tools pi runs in parallel, so one ending can reveal another. */
 export function createPiRunningTools() {
@@ -10,7 +12,10 @@ export function createPiRunningTools() {
 			switch (record.type) {
 				case "tool_execution_start":
 					running.set(record.toolCallId, {
-						name: String(record.toolName),
+						label: activityTarget.join(
+							String(record.toolName),
+							piToolTarget(record.args),
+						),
 						startedAt: Date.now(),
 					});
 					break;

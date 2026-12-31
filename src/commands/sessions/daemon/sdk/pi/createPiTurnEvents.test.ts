@@ -9,10 +9,11 @@ const update = (type: string, fields = {}) => ({
 	type: "message_update",
 	assistantMessageEvent: { type, contentIndex: 0, ...fields },
 });
-const toolStart = (toolCallId: string, toolName: string) => ({
+const toolStart = (toolCallId: string, toolName: string, args = {}) => ({
 	type: "tool_execution_start",
 	toolCallId,
 	toolName,
+	args,
 });
 const toolEnd = (toolCallId: string) => ({
 	type: "tool_execution_end",
@@ -35,6 +36,10 @@ describe("createPiTurnEvents", () => {
 			update("toolcall_start", { id: "a", toolName: "write" }),
 		],
 		["Working · bash", toolStart("a", "bash")],
+		[
+			"Working · bash\nnpm test \\\n  --run",
+			toolStart("a", "bash", { command: "npm test \\\n  --run" }),
+		],
 		["Working · Compacting", { type: "compaction_start" }],
 		["Working · Retrying", { type: "auto_retry_start" }],
 		["Working", { type: "turn_start" }],
@@ -55,12 +60,12 @@ describe("createPiTurnEvents", () => {
 
 	it("falls back to a parallel tool that is still running, with its own time", () => {
 		const events = createPiTurnEvents();
-		events(toolStart("a", "bash"));
+		events(toolStart("a", "bash", { command: "npm test" }));
 		vi.advanceTimersByTime(4000);
 		events(toolStart("b", "read"));
 		vi.advanceTimersByTime(3000);
 
-		expect(events(toolEnd("b"))).toEqual(step("Working · bash", 7));
+		expect(events(toolEnd("b"))).toEqual(step("Working · bash\nnpm test", 7));
 		expect(events(toolEnd("a"))).toEqual(step("Working"));
 	});
 
