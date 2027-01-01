@@ -128,6 +128,7 @@
 							"CloneConfirmation.tsx": "opened by a failed launch, not a click",
 							"ServerConflictDialog.tsx": "opened by a port conflict, not a click",
 							"UnsavedChangesPrompt.tsx": "opened by navigating away, not a click",
+							"DiscardEditsPrompt.tsx": "opened by leaving an edited file, by hotkey as well as click",
 							"CloseItemDialog.tsx": "trigger CloseStatusMenuItem holds the hook via useCloseItemFlow",
 							"DismissConfirmDialog.tsx": "trigger DismissButton holds the hook",
 							"MarkDoneConfirmDialog.tsx": "trigger CompleteButton holds the hook",

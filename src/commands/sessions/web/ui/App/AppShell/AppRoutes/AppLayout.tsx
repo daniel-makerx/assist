@@ -8,6 +8,7 @@ import { useSidebarCollapsedContext } from "../../useSidebarCollapsedContext";
 import { useShowsSidebar } from "./AppLayout/useShowsSidebar";
 import { useSidebarTab } from "./AppLayout/useSidebarTab";
 import { StarredSessionsProvider } from "../../useStarredSessions";
+import { FilesPanelBuffers } from "./AppLayout/FilesPanelBuffers";
 import { appLayoutSx } from "./AppLayout/appLayoutSx";
 import { LayoutContentPane } from "./AppLayout/LayoutContentPane";
 
@@ -30,6 +31,7 @@ export function AppLayout({ socket }: { socket: SessionSocket }) {
 				sessionIds={socket.sessions.map((s) => s.id)}
 				onActivateSession={activateSession}
 			>
+				<FilesPanelBuffers sessions={socket.sessions} />
 				<Box sx={appLayoutSx}>
 					{showSidebar && (
 						<AppSidebar

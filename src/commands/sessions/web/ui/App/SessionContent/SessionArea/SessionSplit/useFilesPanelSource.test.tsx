@@ -6,6 +6,7 @@ import {
 	render,
 	screen,
 	waitFor,
+	within,
 } from "@testing-library/react";
 import { ThemeProvider, useTheme } from "@mui/material/styles";
 import type { ReactNode } from "react";
@@ -14,6 +15,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeSessionInfo } from "../../../../../../../../test/mothers/makeSessionInfo";
 import type { SessionInfo } from "../../../../types";
 import { SplitPanel } from "../../../SplitPanel";
+import { FilesPanelBuffers } from "../../../AppShell/AppRoutes/AppLayout/FilesPanelBuffers";
 import { pruneFilesPanels } from "../../../useFilesPanel";
 import { FilesButton } from "../../SessionActionButtons/SessionWorkspaceButtons/FilesButton";
 import { useFilesPanelSource } from "./useFilesPanelSource";
@@ -25,14 +27,15 @@ vi.mock(
 			value: string;
 			language?: string;
 			readOnly?: boolean;
+			onChange?: (value: string) => void;
 		}) => (
-			<pre
+			<textarea
 				data-testid="editor"
 				data-language={props.language}
-				data-read-only={props.readOnly}
-			>
-				{props.value}
-			</pre>
+				readOnly={props.readOnly}
+				value={props.value}
+				onChange={(event) => props.onChange?.(event.target.value)}
+			/>
 		),
 	}),
 );
@@ -48,6 +51,8 @@ const folders: Record<string, { folders: string[]; files: string[] }> = {
 
 let width = 1400;
 let requests: string[] = [];
+let saves: { url: string; body: unknown }[] = [];
+let saveResponse = () => Response.json({ content: "formatted", mtimeMs: 2 });
 
 function respond(url: URL) {
 	if (url.pathname === "/api/files/folder") {
@@ -60,8 +65,14 @@ function respond(url: URL) {
 	return Response.json({ content: `text of ${path}`, mtimeMs: 1 });
 }
 
-function Split({ session }: { session: SessionInfo }) {
-	const files = useFilesPanelSource(session, sessions);
+function Split({
+	session,
+	live,
+}: {
+	session: SessionInfo;
+	live: SessionInfo[];
+}) {
+	const files = useFilesPanelSource(session, live);
 	return (
 		<SplitPanel sources={[files]}>
 			<FilesButton sessionId={session.id} />
@@ -69,11 +80,12 @@ function Split({ session }: { session: SessionInfo }) {
 	);
 }
 
-function view(session: SessionInfo) {
+function view(session: SessionInfo, live = sessions) {
 	return (
 		<MemoryRouter>
 			<WithTokens>
-				<Split session={session} />
+				<FilesPanelBuffers sessions={live} />
+				<Split session={session} live={live} />
 			</WithTokens>
 		</MemoryRouter>
 	);
@@ -95,6 +107,27 @@ const click = (name: string) => fireEvent.click(button(name));
 const findRow = async (name: string) =>
 	fireEvent.click(await screen.findByText(name));
 
+const findEditor = async () =>
+	(await screen.findByTestId("editor")) as HTMLTextAreaElement;
+const type = (value: string) =>
+	fireEvent.change(screen.getByTestId("editor"), { target: { value } });
+const unsaved = () => screen.queryByRole("img", { name: "Unsaved changes" });
+
+async function editReadme(session = one) {
+	const rendered = render(view(session));
+	click("Open files");
+	await findRow("README.md");
+	await findEditor();
+	type("mine");
+	return rendered;
+}
+
+function leavePage(): boolean {
+	const event = new Event("beforeunload", { cancelable: true });
+	globalThis.dispatchEvent(event);
+	return event.defaultPrevented;
+}
+
 function panel(): HTMLElement {
 	return screen.getByRole("region", { name: "Files", hidden: true });
 }
@@ -102,6 +135,8 @@ function panel(): HTMLElement {
 beforeEach(() => {
 	width = 1400;
 	requests = [];
+	saves = [];
+	saveResponse = () => Response.json({ content: "formatted", mtimeMs: 2 });
 	vi.stubGlobal(
 		"ResizeObserver",
 		class {
@@ -118,7 +153,11 @@ beforeEach(() => {
 	);
 	vi.stubGlobal(
 		"fetch",
-		vi.fn(async (input: string) => {
+		vi.fn(async (input: string, init?: RequestInit) => {
+			if (init?.method === "POST") {
+				saves.push({ url: input, body: JSON.parse(String(init.body)) });
+				return saveResponse();
+			}
 			requests.push(input);
 			return respond(new URL(input, "http://localhost"));
 		}),
@@ -159,16 +198,18 @@ describe("Files panel", () => {
 		expect(screen.queryByText("a.ts")).toBeNull();
 	});
 
-	it("shows the selected file read-only in the editor", async () => {
+	it("shows the selected file in the editor", async () => {
 		render(view(one));
 		click("Open files");
 		await findRow("src");
 		await findRow("a.ts");
 
-		const editor = await screen.findByTestId("editor");
-		expect(editor.textContent).toBe("text of src/a.ts");
+		const editor = await findEditor();
+		expect(editor.value).toBe("text of src/a.ts");
 		expect(editor.dataset.language).toBe("typescript");
-		expect(editor.dataset.readOnly).toBe("true");
+		expect(editor.readOnly).toBe(false);
+		expect(unsaved()).toBeNull();
+		expect(button("Save")).toHaveProperty("disabled", true);
 		expect(screen.getByTitle("src/a.ts")).toBeTruthy();
 	});
 
@@ -237,8 +278,114 @@ describe("Files panel", () => {
 		);
 
 		rerender(view(one));
-		expect((await screen.findByTestId("editor")).textContent).toBe(
-			"text of README.md",
+		expect((await findEditor()).value).toBe("text of README.md");
+	});
+});
+
+describe("Files panel edits", () => {
+	it("marks an edit unsaved and saves it to the session's node", async () => {
+		await editReadme(two);
+		expect(unsaved()).not.toBeNull();
+
+		click("Save");
+
+		await waitFor(() => expect(unsaved()).toBeNull());
+		expect(saves).toEqual([
+			{
+				url: "/api/file?cwd=%2Ftwo&path=README.md&node=mac",
+				body: { content: "mine", mtimeMs: 1 },
+			},
+		]);
+		expect((await findEditor()).value).toBe("formatted");
+	});
+
+	it("saves with Mod+S", async () => {
+		await editReadme();
+
+		fireEvent.keyDown(document.body, {
+			key: "s",
+			code: "KeyS",
+			ctrlKey: true,
+		});
+
+		await waitFor(() => expect(unsaved()).toBeNull());
+		expect(saves).toHaveLength(1);
+	});
+
+	it("keeps the edit and shows the reason when a save fails", async () => {
+		saveResponse = () => Response.json({ error: "Disk full" }, { status: 500 });
+		await editReadme();
+
+		click("Save");
+
+		expect(await screen.findByText("Disk full")).toBeTruthy();
+		expect((await findEditor()).value).toBe("mine");
+		expect(unsaved()).not.toBeNull();
+	});
+
+	it("asks before opening another file over unsaved edits", async () => {
+		await editReadme();
+
+		await findRow("huge.md");
+		expect(screen.getByText("Discard unsaved changes?")).toBeTruthy();
+		click("Cancel");
+		await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+		expect((await findEditor()).value).toBe("mine");
+
+		await findRow("huge.md");
+		click("Discard");
+		expect(await screen.findByText(/too large to display/)).toBeTruthy();
+	});
+
+	it("does not ask when the open file is selected again", async () => {
+		await editReadme();
+
+		fireEvent.click(
+			within(screen.getByRole("navigation")).getByText("README.md"),
 		);
+
+		expect(screen.queryByRole("dialog")).toBeNull();
+	});
+
+	it.each(["Close files", "Close"])(
+		"asks before %s discards unsaved edits",
+		async (name) => {
+			await editReadme();
+
+			click(name);
+			expect(button("Discard")).toBeTruthy();
+			expect(panel().closest('[aria-hidden="true"]')).not.toBeNull();
+			click("Discard");
+
+			await waitFor(() => expect(button("Open files")).toBeTruthy());
+			click("Open files");
+			await waitFor(async () =>
+				expect((await findEditor()).value).toBe("text of README.md"),
+			);
+			expect(unsaved()).toBeNull();
+		},
+	);
+
+	it("keeps unsaved edits across a session switch and warns on leaving", async () => {
+		const { rerender } = await editReadme();
+
+		rerender(view(two));
+		expect(leavePage()).toBe(true);
+		rerender(view(one));
+
+		expect((await findEditor()).value).toBe("mine");
+		expect(unsaved()).not.toBeNull();
+
+		click("Save");
+		await waitFor(() => expect(leavePage()).toBe(false));
+	});
+
+	it("keeps unsaved edits while a dropped link hides the session", async () => {
+		const { rerender } = await editReadme(two);
+
+		rerender(view(one, [one]));
+		rerender(view(two));
+
+		expect((await findEditor()).value).toBe("mine");
 	});
 });

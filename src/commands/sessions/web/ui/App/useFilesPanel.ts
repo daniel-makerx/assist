@@ -1,5 +1,8 @@
 import { useSyncExternalStore } from "react";
 import type { DiffPanelMode } from "./toggleDiffPanel";
+import { hasUnsavedFile } from "./useOpenFile";
+
+export type FilesPanelChange = { open: false } | { path: string };
 
 type FilesPanelState = {
 	open: boolean;
@@ -8,6 +11,8 @@ type FilesPanelState = {
 	expanded: readonly string[];
 	/** Unset until the user shows or hides the tree, so the window's width decides. */
 	treeVisible?: boolean;
+	/** Waiting for the user to agree to discard unsaved edits. */
+	pending?: FilesPanelChange | undefined;
 };
 
 const INITIAL: FilesPanelState = {
@@ -39,10 +44,12 @@ export function updateFilesPanel(
 	for (const listener of listeners) listener();
 }
 
-/** Forgets ended sessions, whose ids a later session can reuse. */
+/** Forgets ended sessions, whose ids a later session can reuse. One with unsaved
+ * edits is kept, as a dropped node link also removes its sessions for a while. */
 export function pruneFilesPanels(liveSessionIds: readonly string[]) {
 	const live = new Set(liveSessionIds);
-	for (const id of panels.keys()) if (!live.has(id)) panels.delete(id);
+	for (const id of panels.keys())
+		if (!live.has(id) && !hasUnsavedFile(id)) panels.delete(id);
 }
 
 export function useFilesPanel(sessionId: string | null): FilesPanelState {

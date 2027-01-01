@@ -1,3 +1,4 @@
+import { changeFilesPanel } from "./changeFilesPanel";
 import { panelKey } from "./SplitPanel/panelKey";
 import { isPanelBuried, raisePanel } from "./SplitPanel/raisePanel";
 import { filesPanelState, updateFilesPanel } from "./useFilesPanel";
@@ -13,6 +14,6 @@ export function toggleFilesPanel(sessionId: string) {
 		filesPanelState(sessionId).open &&
 		!isPanelBuried(panelKey("files", sessionId))
 	)
-		updateFilesPanel(sessionId, { open: false });
+		changeFilesPanel(sessionId, { open: false });
 	else openFilesPanel(sessionId);
 }

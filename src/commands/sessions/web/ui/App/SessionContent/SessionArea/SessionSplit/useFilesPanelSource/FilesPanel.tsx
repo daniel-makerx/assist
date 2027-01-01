@@ -1,7 +1,9 @@
 import Box from "@mui/material/Box";
 import { FILES_REGION_ATTRIBUTE } from "../../../../filesRegion";
 import { useSplitPanelContext } from "../../../../SplitPanel/useSplitPanelContext";
+import { changeFilesPanel } from "../../../../changeFilesPanel";
 import { updateFilesPanel, useFilesPanel } from "../../../../useFilesPanel";
+import { useOpenFile } from "../../../../useOpenFile";
 import { FilesPanelFile } from "./FilesPanel/FilesPanelFile";
 import { FilesPanelMessage } from "./FilesPanel/FilesPanelMessage";
 import { FilesPanelToolbar } from "./FilesPanel/FilesPanelToolbar";
@@ -28,6 +30,7 @@ export function FilesPanel({
 	cwd: string;
 }) {
 	const { path, treeVisible: chosen } = useFilesPanel(sessionId);
+	const file = useOpenFile(sessionId, path);
 	const { full, stacked } = useSplitPanelContext();
 	const treeVisible = chosen ?? !stacked;
 	const edge = stacked ? { borderTop: 1 } : { borderLeft: 1 };
@@ -42,18 +45,19 @@ export function FilesPanel({
 		>
 			<FilesPanelToolbar
 				path={path}
+				buffer={file?.buffer}
 				treeVisible={treeVisible}
 				onToggleTree={() =>
 					updateFilesPanel(sessionId, { treeVisible: !treeVisible })
 				}
-				onClose={() => updateFilesPanel(sessionId, { open: false })}
+				onClose={() => changeFilesPanel(sessionId, { open: false })}
 			/>
 			<Box sx={bodySx}>
 				{treeVisible && <FilesTree sessionId={sessionId} cwd={cwd} />}
 				{path === null ? (
 					<FilesPanelMessage>Select a file to view it.</FilesPanelMessage>
 				) : (
-					<FilesPanelFile key={path} cwd={cwd} path={path} />
+					<FilesPanelFile key={path} cwd={cwd} path={path} file={file} />
 				)}
 			</Box>
 		</Box>

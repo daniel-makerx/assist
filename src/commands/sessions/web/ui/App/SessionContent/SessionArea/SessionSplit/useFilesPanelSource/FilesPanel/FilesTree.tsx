@@ -1,5 +1,6 @@
 import Box from "@mui/material/Box";
 import type { Theme } from "@mui/material/styles";
+import { changeFilesPanel } from "../../../../../changeFilesPanel";
 import { updateFilesPanel, useFilesPanel } from "../../../../../useFilesPanel";
 import { FilesTreeFolder } from "./FilesTree/FilesTreeFolder";
 
@@ -38,7 +39,9 @@ export function FilesTree({
 				expanded={expanded}
 				activePath={path}
 				onToggleFolder={onToggleFolder}
-				onSelectFile={(next) => updateFilesPanel(sessionId, { path: next })}
+				onSelectFile={(next) => {
+					if (next !== path) changeFilesPanel(sessionId, { path: next });
+				}}
 			/>
 		</Box>
 	);

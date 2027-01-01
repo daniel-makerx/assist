@@ -10,7 +10,21 @@ const rowSx = {
 	gap: 0.75,
 } as const;
 
-export function FilesPanelPath({ path }: { path: string | null }) {
+const unsavedSx = {
+	width: 7,
+	height: 7,
+	flexShrink: 0,
+	borderRadius: "50%",
+	bgcolor: "primary.main",
+} as const;
+
+export function FilesPanelPath({
+	path,
+	dirty,
+}: {
+	path: string | null;
+	dirty: boolean;
+}) {
 	if (path === null) return <Box sx={rowSx} />;
 	const cut = path.lastIndexOf("/") + 1;
 
@@ -28,6 +42,15 @@ export function FilesPanelPath({ path }: { path: string | null }) {
 					{path.slice(cut)}
 				</Box>
 			</Typography>
+			{dirty && (
+				<Box
+					component="span"
+					role="img"
+					aria-label="Unsaved changes"
+					title="Unsaved changes"
+					sx={unsavedSx}
+				/>
+			)}
 		</Box>
 	);
 }
