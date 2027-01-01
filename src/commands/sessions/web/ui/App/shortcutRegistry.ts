@@ -25,6 +25,7 @@ export const shortcutRegistry = {
 		label: "Open / close diff panel, or focus preview pane",
 		group: "Navigate",
 	},
+	toggleFiles: { label: "Open / close files panel", group: "Navigate" },
 	focusRepoPicker: { label: "Focus repo picker", group: "Navigate" },
 	openUpdates: { label: "Open nodes", group: "Navigate" },
 	openConfig: { label: "Open config", group: "Navigate" },

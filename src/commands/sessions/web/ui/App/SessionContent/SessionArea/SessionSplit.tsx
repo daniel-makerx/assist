@@ -2,13 +2,14 @@ import type { ReactNode } from "react";
 import { SplitPanel } from "../../SplitPanel";
 import { useRulesPanelSource } from "../../useRulesPanelSource";
 import { useDiffPanelSource } from "./SessionDiffSplit/useDiffPanelSource";
+import { useFilesPanelSource } from "./SessionSplit/useFilesPanelSource";
 import {
 	type SendPrDecision,
 	useSessionPreviewSource,
 } from "./SessionPreviewSplit/useSessionPreviewSource";
 import type { SessionInfo } from "../../../types";
 
-/** The selected session's one side panel: the newest of its diff, its preview and Rules. */
+/** The selected session's one side panel: the newest of its diff, its preview, its files and Rules. */
 export function SessionSplit({
 	session,
 	sessions,
@@ -26,5 +27,8 @@ export function SessionSplit({
 	const diff = useDiffPanelSource(sessionId, sessions, sendInput);
 	const preview = useSessionPreviewSource(session, sendPrDecision, sendInput);
 	const rules = useRulesPanelSource(sessionId);
-	return <SplitPanel sources={[diff, preview, rules]}>{children}</SplitPanel>;
+	const files = useFilesPanelSource(session, sessions);
+	return (
+		<SplitPanel sources={[diff, preview, rules, files]}>{children}</SplitPanel>
+	);
 }

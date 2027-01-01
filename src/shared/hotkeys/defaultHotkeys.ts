@@ -3,6 +3,7 @@ export const defaultHotkeys = {
 	focusSidebar: ["Alt+A"],
 	focusTerminal: ["Alt+S"],
 	toggleDiff: ["Alt+D"],
+	toggleFiles: ["Alt+F"],
 	focusRepoPicker: ["Alt+R"],
 	openUpdates: ["Alt+Q"],
 	openConfig: ["Alt+W"],

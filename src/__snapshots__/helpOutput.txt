@@ -4707,6 +4707,7 @@ Config:
   assist config set sessions.hotkeys.focusSidebar Alt+A --node                      # focus the active sidebar card; default Alt+A
   assist config set sessions.hotkeys.focusTerminal Ctrl+Alt+J --node                # focus the active terminal; default Alt+S
   assist config set sessions.hotkeys.toggleDiff Alt+D --node                        # open / close the diff panel, or focus the preview pane's primary action; default Alt+D
+  assist config set sessions.hotkeys.toggleFiles Alt+F --node                       # open / close the files panel; default Alt+F
   assist config set sessions.hotkeys.focusRepoPicker Alt+R --node                   # focus the toolbar repo picker; default Alt+R
   assist config set sessions.hotkeys.openUpdates Alt+Q --node                       # open the nodes page (version and updates); default Alt+Q
   assist config set sessions.hotkeys.openConfig Alt+W --node                        # open the config page; default Alt+W

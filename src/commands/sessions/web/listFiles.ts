@@ -12,7 +12,7 @@ type CacheEntry = { files: string[]; expires: number };
 
 const fileListCache = new Map<string, CacheEntry>();
 
-async function repoFiles(cwd: string): Promise<string[]> {
+export async function repoFiles(cwd: string): Promise<string[]> {
 	const cached = fileListCache.get(cwd);
 	if (cached && cached.expires > Date.now()) return cached.files;
 	const output = await execGit(

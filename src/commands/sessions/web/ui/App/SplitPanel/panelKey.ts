@@ -1,6 +1,6 @@
-/** Rules follows the selected session, so it has one key; diffs and previews are per session. */
+/** Rules follows the selected session, so it has one key; the others are per session. */
 export function panelKey(
-	kind: "diff" | "preview" | "rules",
+	kind: "diff" | "files" | "preview" | "rules",
 	sessionId?: string | null,
 ): string {
 	return kind === "rules" ? kind : `${kind}:${sessionId ?? ""}`;

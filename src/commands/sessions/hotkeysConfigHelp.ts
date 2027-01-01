@@ -11,6 +11,7 @@ const ACTIONS: Record<HotkeyName, string> = {
 	focusTerminal: "focus the active terminal",
 	toggleDiff:
 		"open / close the diff panel, or focus the preview pane's primary action",
+	toggleFiles: "open / close the files panel",
 	focusRepoPicker: "focus the toolbar repo picker",
 	openUpdates: "open the nodes page (version and updates)",
 	openConfig: "open the config page",

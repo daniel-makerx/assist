@@ -2,6 +2,7 @@ import type { SessionInfo, SidebarTab } from "../../types";
 import type { useSessionSocket } from "../../useSessionSocket";
 import { useJumpToNextWaiting } from "./useJumpToNextWaiting";
 import { useRegionFocusHotkeys } from "./useRegionFocusHotkeys";
+import { useToggleFilesHotkey } from "./useSidebarHotkeys/useToggleFilesHotkey";
 
 export function useSidebarHotkeys(
 	socket: ReturnType<typeof useSessionSocket>,
@@ -23,4 +24,5 @@ export function useSidebarHotkeys(
 		tab,
 		onTabChange,
 	});
+	useToggleFilesHotkey(socket.sessions, socket.activeId);
 }

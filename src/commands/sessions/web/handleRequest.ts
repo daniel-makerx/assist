@@ -71,6 +71,7 @@ import { hotkeyBindings } from "./hotkeyBindings";
 import { jiraSite } from "./jiraSite";
 import { linkStatus } from "./linkStatus/linkStatus";
 import { listFiles } from "./listFiles";
+import { listFolder } from "./listFolder";
 import { listNewsItems } from "./listNewsItems";
 import { newsNavConfig } from "./newsNavConfig";
 import { nextItems } from "./next/nextItems";
@@ -204,6 +205,7 @@ const routes: Record<string, Handler> = {
 	"GET /api/file": fileContent,
 	"POST /api/file": writeFileContent,
 	"GET /api/files": listFiles,
+	"GET /api/files/folder": listFolder,
 	"GET /api/history/search": historySearch,
 	"GET /api/rules": listScopedRules,
 	"GET /api/rules/scopes": getRuleScopes,

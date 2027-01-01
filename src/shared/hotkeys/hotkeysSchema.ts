@@ -15,6 +15,7 @@ export const hotkeysSchema = z.strictObject({
 	focusSidebar: keyChord,
 	focusTerminal: keyChord,
 	toggleDiff: keyChord,
+	toggleFiles: keyChord,
 	focusRepoPicker: keyChord,
 	openUpdates: keyChord,
 	openConfig: keyChord,
