@@ -1,3 +1,31 @@
+## [0.1478.1](https://github.com/staff0rd/assist/compare/v0.1478.0...v0.1478.1) (2027-01-01)
+
+
+### Bug Fixes
+
+* restore files dirtied by seed install ([76b1224](https://github.com/staff0rd/assist/commit/76b12243f9bf35c2d5d25b4fbb28200db696a51e))
+
+# [0.1478.0](https://github.com/staff0rd/assist/compare/v0.1477.0...v0.1478.0) (2027-01-01)
+
+
+### Features
+
+* keep CPU history across restarts ([8d7e7bd](https://github.com/staff0rd/assist/commit/8d7e7bd2953602fdb617c6d830545148135abfc3))
+
+# [0.1477.0](https://github.com/staff0rd/assist/compare/v0.1476.0...v0.1477.0) (2027-01-01)
+
+
+### Features
+
+* configurable CPU history window ([ae0fc65](https://github.com/staff0rd/assist/commit/ae0fc658376c93ef10f65f8e6208ad2bec12f938))
+
+# [0.1476.0](https://github.com/staff0rd/assist/compare/v0.1475.1...v0.1476.0) (2027-01-01)
+
+
+### Features
+
+* show CPU for every node in picker ([27b1bc1](https://github.com/staff0rd/assist/commit/27b1bc1c086b8930bd5bfe2fa715cb801783bb77))
+
 ## [0.1475.1](https://github.com/staff0rd/assist/compare/v0.1475.0...v0.1475.1) (2026-12-31)
 
 
