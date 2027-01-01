@@ -9,6 +9,7 @@ type FilesPanelState = {
 	mode: DiffPanelMode;
 	path: string | null;
 	expanded: readonly string[];
+	filter: string;
 	/** Unset until the user shows or hides the tree, so the window's width decides. */
 	treeVisible?: boolean;
 	/** Waiting for the user to agree to discard unsaved edits. */
@@ -20,6 +21,7 @@ const INITIAL: FilesPanelState = {
 	mode: "half",
 	path: null,
 	expanded: [],
+	filter: "",
 };
 
 const panels = new Map<string, FilesPanelState>();

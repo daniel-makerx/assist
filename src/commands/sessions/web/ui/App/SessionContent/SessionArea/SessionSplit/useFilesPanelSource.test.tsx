@@ -68,6 +68,13 @@ function respond(url: URL) {
 		const body = folders[url.searchParams.get("folder") ?? ""];
 		return Response.json(body);
 	}
+	if (url.pathname === "/api/files") {
+		const query = url.searchParams.get("q") ?? "";
+		const files = ["src/a.ts", "README.md"].filter((file) =>
+			file.toLowerCase().includes(query),
+		);
+		return Response.json({ files });
+	}
 	const path = url.searchParams.get("path");
 	const gone = path === "gone.md" || disk.mtimeMs === null;
 	if (url.pathname === "/api/file/mtime")
@@ -295,6 +302,83 @@ describe("Files panel", () => {
 
 		rerender(view(one));
 		expect((await findEditor()).value).toBe("text of README.md");
+	});
+});
+
+describe("Files panel filter", () => {
+	const input = () => screen.getByPlaceholderText("Filter files by name");
+	const filter = (value: string) =>
+		fireEvent.change(input(), { target: { value } });
+
+	async function openTree(session = one) {
+		const rendered = render(view(session));
+		click("Open files");
+		await screen.findByText("src");
+		return rendered;
+	}
+
+	it("lists matches from the session's node in place of the tree, and opens one", async () => {
+		await openTree(two);
+
+		filter("a.ts");
+
+		const match = await screen.findByTitle("src/a.ts");
+		expect(screen.queryByText("README.md")).toBeNull();
+		expect(requests.at(-1)).toBe("/api/files?cwd=%2Ftwo&q=a.ts&node=mac");
+
+		fireEvent.click(match);
+		expect((await findEditor()).value).toBe("text of src/a.ts");
+		expect(match.getAttribute("aria-current")).toBe("true");
+	});
+
+	it("says when no files match", async () => {
+		await openTree();
+
+		filter("zzz");
+
+		expect(await screen.findByText("No files match.")).toBeTruthy();
+	});
+
+	it("reports a failed search", async () => {
+		await openTree();
+		vi.stubGlobal(
+			"fetch",
+			vi.fn(async () => Response.json({}, { status: 500 })),
+		);
+
+		filter("a");
+
+		expect(await screen.findByText("Couldn't search files.")).toBeTruthy();
+	});
+
+	it.each([
+		["emptied", () => filter("")],
+		["left blank", () => filter("  ")],
+		["escaped", () => fireEvent.keyDown(input(), { key: "Escape" })],
+	])("restores the tree and its open folders when %s", async (_, clear) => {
+		await openTree();
+		await findRow("src");
+		await screen.findByText("a.ts");
+		filter("readme");
+		await screen.findByTitle("README.md");
+		expect(screen.queryByText("a.ts")).toBeNull();
+
+		clear();
+
+		expect(await screen.findByText("a.ts")).toBeTruthy();
+		expect(screen.getByText("huge.md")).toBeTruthy();
+	});
+
+	it("keeps each session's filter", async () => {
+		const { rerender } = await openTree();
+		filter("readme");
+
+		rerender(view(two));
+		click("Open files");
+		expect(input()).toHaveProperty("value", "");
+
+		rerender(view(one));
+		expect(input()).toHaveProperty("value", "readme");
 	});
 });
 

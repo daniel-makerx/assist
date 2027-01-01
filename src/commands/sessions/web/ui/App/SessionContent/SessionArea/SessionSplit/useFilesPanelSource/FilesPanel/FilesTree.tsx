@@ -1,15 +1,14 @@
 import Box from "@mui/material/Box";
 import type { Theme } from "@mui/material/styles";
-import { changeFilesPanel } from "../../../../../changeFilesPanel";
+import { FilterInput } from "../../../../../../FilterInput";
 import { updateFilesPanel, useFilesPanel } from "../../../../../useFilesPanel";
-import { FilesTreeFolder } from "./FilesTree/FilesTreeFolder";
+import { FilesTreeList } from "./FilesTree/FilesTreeList";
 
-const treeSx = {
+const columnSx = {
 	width: 208,
 	flexShrink: 0,
-	overflow: "auto",
-	py: 1,
-	px: 0.75,
+	display: "flex",
+	flexDirection: "column",
 	borderRight: 1,
 	borderColor: (t: Theme) => t.tokens.color.lineSoft,
 } as const;
@@ -21,28 +20,22 @@ export function FilesTree({
 	sessionId: string;
 	cwd: string;
 }) {
-	const { path, expanded } = useFilesPanel(sessionId);
+	const { filter } = useFilesPanel(sessionId);
 
-	const onToggleFolder = (folder: string) =>
-		updateFilesPanel(sessionId, {
-			expanded: expanded.includes(folder)
-				? expanded.filter((open) => open !== folder)
-				: [...expanded, folder],
-		});
+	const setFilter = (next: string) =>
+		updateFilesPanel(sessionId, { filter: next });
 
 	return (
-		<Box component="nav" aria-label="Worktree files" sx={treeSx}>
-			<FilesTreeFolder
-				cwd={cwd}
-				folder=""
-				depth={0}
-				expanded={expanded}
-				activePath={path}
-				onToggleFolder={onToggleFolder}
-				onSelectFile={(next) => {
-					if (next !== path) changeFilesPanel(sessionId, { path: next });
+		<Box sx={columnSx}>
+			<FilterInput
+				value={filter}
+				onChange={setFilter}
+				onKeyDown={(event) => {
+					if (event.key === "Escape") setFilter("");
 				}}
+				placeholder="Filter files by name"
 			/>
+			<FilesTreeList sessionId={sessionId} cwd={cwd} />
 		</Box>
 	);
 }
