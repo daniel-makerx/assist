@@ -1,3 +1,4 @@
+import { matchesWildcardPattern } from "./matchesWildcardPattern";
 import { readSettingsPerms } from "./readSettingsPerms";
 
 type PermEntry = { command: string; wildcard: boolean };
@@ -63,7 +64,12 @@ export function matchesDeny(
 	command: string,
 ): string | undefined {
 	if (!denyCache) denyCache = loadPerms("deny");
-	return findMatch(shellEntries(denyCache, toolName), command);
+	return (
+		findMatch(shellEntries(denyCache, toolName), command) ??
+		shellEntries(denyCache, toolName).find((e) =>
+			matchesWildcardPattern(e.command, normCmd(command)),
+		)?.command
+	);
 }
 
 /**

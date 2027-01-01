@@ -795,7 +795,7 @@ Commands:
   list                               List all deny rules
 
 Config:
-  assist deny add <pattern> <message> # command patterns blocked with a correction message
+  assist deny add <pattern> <message> # command patterns blocked with a correction message; * matches any text, as in 'git push * --force'
 
 === assist cli-hook deny add --help
 Usage: assist cli-hook deny add [options] <pattern> <message>
@@ -5067,7 +5067,7 @@ Commands:
   list                               List all deny rules
 
 Config:
-  assist deny add <pattern> <message> # command patterns blocked with a correction message
+  assist deny add <pattern> <message> # command patterns blocked with a correction message; * matches any text, as in 'git push * --force'
 
 === assist deny add --help
 Usage: assist deny add [options] <pattern> <message>

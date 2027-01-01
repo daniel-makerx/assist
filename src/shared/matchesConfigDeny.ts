@@ -1,4 +1,5 @@
 import { loadConfig } from "./loadConfig";
+import { matchesWildcardPattern } from "./matchesWildcardPattern";
 
 type ConfigDenyMatch = {
 	pattern: string;
@@ -18,6 +19,8 @@ export function matchesConfigDeny(
 
 	return config.deny.find(
 		(rule) =>
-			command === rule.pattern || command.startsWith(`${rule.pattern} `),
+			command === rule.pattern ||
+			command.startsWith(`${rule.pattern} `) ||
+			matchesWildcardPattern(rule.pattern, command),
 	);
 }
