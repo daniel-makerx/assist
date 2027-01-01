@@ -40,6 +40,7 @@ import { diff } from "./diff";
 import { diffScopes } from "./diffScopes";
 import { docsFeedback } from "./docsFeedback/docsFeedback";
 import { fileContent } from "./fileContent";
+import { fileMtime } from "./fileMtime";
 import { getClones } from "./fromGithub/getClones";
 import { reviewFromGithub } from "./fromGithub/reviewFromGithub";
 import { sessionFromGithub } from "./fromGithub/sessionFromGithub";
@@ -204,6 +205,7 @@ const routes: Record<string, Handler> = {
 	"POST /api/diff/revert-all": revertDiffPaths,
 	"GET /api/file": fileContent,
 	"POST /api/file": writeFileContent,
+	"GET /api/file/mtime": fileMtime,
 	"GET /api/files": listFiles,
 	"GET /api/files/folder": listFolder,
 	"GET /api/history/search": historySearch,

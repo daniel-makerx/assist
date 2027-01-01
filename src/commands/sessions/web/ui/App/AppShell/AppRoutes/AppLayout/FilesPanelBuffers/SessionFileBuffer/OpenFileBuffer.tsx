@@ -1,10 +1,9 @@
 import { useLayoutEffect } from "react";
 import { ErrorSnackbar } from "../../../../../../ErrorSnackbar";
-import { useFileContent } from "../../../../../useFileContent";
 import { forgetOpenFile, publishOpenFile } from "../../../../../useOpenFile";
-import { useFileBuffer } from "../../../NodeScopedFileView/FileView/useFileViewState/useFileBuffer";
 import { DiscardEditsPrompt } from "./OpenFileBuffer/DiscardEditsPrompt";
 import { useLeavePageWarning } from "./OpenFileBuffer/useLeavePageWarning";
+import { usePanelFile } from "./OpenFileBuffer/usePanelFile";
 
 export function OpenFileBuffer({
 	sessionId,
@@ -15,8 +14,7 @@ export function OpenFileBuffer({
 	cwd: string;
 	path: string;
 }) {
-	const state = useFileContent(cwd, path);
-	const buffer = useFileBuffer(cwd, path, state);
+	const { state, buffer } = usePanelFile(cwd, path);
 	useLeavePageWarning(buffer.dirty);
 
 	// why: the editor must get each keystroke back before the next one, or it resets to the older text

@@ -51,8 +51,17 @@ const folders: Record<string, { folders: string[]; files: string[] }> = {
 
 let width = 1400;
 let requests: string[] = [];
-let saves: { url: string; body: unknown }[] = [];
-let saveResponse = () => Response.json({ content: "formatted", mtimeMs: 2 });
+let checks: string[] = [];
+let saves: { url: string; body: { content: string; mtimeMs: number } }[] = [];
+let disk: { content?: string; mtimeMs: number | null } = { mtimeMs: 1 };
+let saveResponse: () => Response;
+
+function saveToDisk() {
+	if (disk.mtimeMs === null || saves.at(-1)?.body.mtimeMs !== disk.mtimeMs)
+		return Response.json({}, { status: 409 });
+	disk = { content: "formatted", mtimeMs: disk.mtimeMs + 1 };
+	return Response.json(disk);
+}
 
 function respond(url: URL) {
 	if (url.pathname === "/api/files/folder") {
@@ -60,9 +69,12 @@ function respond(url: URL) {
 		return Response.json(body);
 	}
 	const path = url.searchParams.get("path");
-	if (path === "gone.md") return Response.json({}, { status: 404 });
+	const gone = path === "gone.md" || disk.mtimeMs === null;
+	if (url.pathname === "/api/file/mtime")
+		return Response.json({ mtimeMs: gone ? null : disk.mtimeMs });
+	if (gone) return Response.json({}, { status: 404 });
 	if (path === "huge.md") return Response.json({}, { status: 413 });
-	return Response.json({ content: `text of ${path}`, mtimeMs: 1 });
+	return Response.json({ content: `text of ${path}`, ...disk });
 }
 
 function Split({
@@ -135,8 +147,10 @@ function panel(): HTMLElement {
 beforeEach(() => {
 	width = 1400;
 	requests = [];
+	checks = [];
 	saves = [];
-	saveResponse = () => Response.json({ content: "formatted", mtimeMs: 2 });
+	disk = { mtimeMs: 1 };
+	saveResponse = saveToDisk;
 	vi.stubGlobal(
 		"ResizeObserver",
 		class {
@@ -158,8 +172,10 @@ beforeEach(() => {
 				saves.push({ url: input, body: JSON.parse(String(init.body)) });
 				return saveResponse();
 			}
-			requests.push(input);
-			return respond(new URL(input, "http://localhost"));
+			const url = new URL(input, "http://localhost");
+			if (url.pathname === "/api/file/mtime") checks.push(input);
+			else requests.push(input);
+			return respond(url);
 		}),
 	);
 });
@@ -386,6 +402,154 @@ describe("Files panel edits", () => {
 		rerender(view(one, [one]));
 		rerender(view(two));
 
+		expect((await findEditor()).value).toBe("mine");
+	});
+});
+
+describe("Files panel when the file changes on disk", () => {
+	const stale = () => screen.queryByRole("button", { name: "Changed on disk" });
+	const recheck = () =>
+		act(async () => {
+			globalThis.dispatchEvent(new Event("focus"));
+		});
+
+	async function changeOnDisk(mtimeMs: number | null = 9) {
+		disk = { content: "theirs", mtimeMs };
+		await recheck();
+	}
+
+	async function saveOverNewerVersion(session = one) {
+		const rendered = await editReadme(session);
+		disk = { content: "theirs", mtimeMs: 9 };
+		click("Save");
+		await screen.findByText("This file changed on disk");
+		return rendered;
+	}
+
+	async function openReadme() {
+		const rendered = render(view(one));
+		click("Open files");
+		await findRow("README.md");
+		await findEditor();
+		await recheck();
+		return rendered;
+	}
+
+	it("offers a reload within 5 seconds, leaving the editor alone until clicked", async () => {
+		await openReadme();
+		expect(stale()).toBeNull();
+
+		disk = { content: "theirs", mtimeMs: 9 };
+		await waitFor(() => expect(stale()).not.toBeNull(), { timeout: 5000 });
+		expect((await findEditor()).value).toBe("text of README.md");
+
+		click("Changed on disk");
+		await waitFor(async () =>
+			expect((await findEditor()).value).toBe("theirs"),
+		);
+		expect(screen.queryByRole("dialog")).toBeNull();
+		expect(stale()).toBeNull();
+		await recheck();
+		expect(stale()).toBeNull();
+	}, 10_000);
+
+	it("asks before a reload discards unsaved edits", async () => {
+		await editReadme();
+		await changeOnDisk();
+
+		click("Changed on disk");
+		click("Cancel");
+		await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+		expect((await findEditor()).value).toBe("mine");
+
+		click("Changed on disk");
+		click("Discard and reload");
+		await waitFor(async () =>
+			expect((await findEditor()).value).toBe("theirs"),
+		);
+		expect(unsaved()).toBeNull();
+	});
+
+	it("does not take its own save for a change on disk", async () => {
+		await editReadme();
+
+		click("Save");
+
+		await waitFor(() => expect(unsaved()).toBeNull());
+		await recheck();
+		expect(stale()).toBeNull();
+	});
+
+	it("notices a deleted file, and one that comes back", async () => {
+		await openReadme();
+		await changeOnDisk(null);
+		click("Changed on disk");
+		expect(await screen.findByText(/not in the working tree/)).toBeTruthy();
+
+		await changeOnDisk();
+		click("Changed on disk");
+		expect((await findEditor()).value).toBe("theirs");
+	});
+
+	it("notices a change made while another session was shown", async () => {
+		const { rerender } = await openReadme();
+		rerender(view(two));
+		click("Open files");
+		checks = [];
+		await changeOnDisk();
+		expect(checks).toEqual([]);
+
+		rerender(view(one));
+
+		await waitFor(() => expect(stale()).not.toBeNull());
+		expect((await findEditor()).value).toBe("text of README.md");
+	});
+
+	it("overwrites the newer version on the session's node", async () => {
+		await saveOverNewerVersion(two);
+
+		click("Overwrite");
+
+		await waitFor(() => expect(unsaved()).toBeNull());
+		expect(saves.map((save) => save.body)).toEqual([
+			{ content: "mine", mtimeMs: 1 },
+			{ content: "mine", mtimeMs: 9 },
+		]);
+		expect(checks.at(-1)).toBe(
+			"/api/file/mtime?cwd=%2Ftwo&path=README.md&node=mac",
+		);
+	});
+
+	it("reloads the newer version instead of saving", async () => {
+		await saveOverNewerVersion();
+
+		click("Reload from disk");
+
+		await waitFor(async () =>
+			expect((await findEditor()).value).toBe("theirs"),
+		);
+		expect(unsaved()).toBeNull();
+		expect(saves).toHaveLength(1);
+	});
+
+	it("keeps the edits when the conflict is cancelled", async () => {
+		await saveOverNewerVersion();
+
+		click("Cancel");
+
+		await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+		expect((await findEditor()).value).toBe("mine");
+		expect(unsaved()).not.toBeNull();
+		expect(saves).toHaveLength(1);
+	});
+
+	it("keeps the edits when the file to overwrite was deleted", async () => {
+		await saveOverNewerVersion();
+		disk = { mtimeMs: null };
+
+		click("Overwrite");
+
+		expect(await screen.findByText(/This file was deleted/)).toBeTruthy();
 		expect((await findEditor()).value).toBe("mine");
 	});
 });

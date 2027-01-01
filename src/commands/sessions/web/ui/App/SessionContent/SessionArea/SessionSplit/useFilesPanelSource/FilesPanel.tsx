@@ -4,10 +4,8 @@ import { useSplitPanelContext } from "../../../../SplitPanel/useSplitPanelContex
 import { changeFilesPanel } from "../../../../changeFilesPanel";
 import { updateFilesPanel, useFilesPanel } from "../../../../useFilesPanel";
 import { useOpenFile } from "../../../../useOpenFile";
-import { FilesPanelFile } from "./FilesPanel/FilesPanelFile";
-import { FilesPanelMessage } from "./FilesPanel/FilesPanelMessage";
+import { FilesPanelBody } from "./FilesPanel/FilesPanelBody";
 import { FilesPanelToolbar } from "./FilesPanel/FilesPanelToolbar";
-import { FilesTree } from "./FilesPanel/FilesTree";
 
 const columnSx = {
 	flex: 1,
@@ -19,8 +17,6 @@ const columnSx = {
 	borderColor: "divider",
 	"&:focus": { outline: "none" },
 } as const;
-
-const bodySx = { flex: 1, minHeight: 0, display: "flex" } as const;
 
 export function FilesPanel({
 	sessionId,
@@ -45,21 +41,22 @@ export function FilesPanel({
 		>
 			<FilesPanelToolbar
 				path={path}
-				buffer={file?.buffer}
+				file={file}
+				sessionId={sessionId}
+				cwd={cwd}
 				treeVisible={treeVisible}
 				onToggleTree={() =>
 					updateFilesPanel(sessionId, { treeVisible: !treeVisible })
 				}
 				onClose={() => changeFilesPanel(sessionId, { open: false })}
 			/>
-			<Box sx={bodySx}>
-				{treeVisible && <FilesTree sessionId={sessionId} cwd={cwd} />}
-				{path === null ? (
-					<FilesPanelMessage>Select a file to view it.</FilesPanelMessage>
-				) : (
-					<FilesPanelFile key={path} cwd={cwd} path={path} file={file} />
-				)}
-			</Box>
+			<FilesPanelBody
+				sessionId={sessionId}
+				cwd={cwd}
+				path={path}
+				file={file}
+				treeVisible={treeVisible}
+			/>
 		</Box>
 	);
 }

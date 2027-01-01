@@ -35,8 +35,8 @@ export function FilesPanelFile({
 				value={buffer.value}
 				language={monacoLanguageForPath(path)}
 				height="100%"
-				// why: a finished save replaces the text, losing anything typed meanwhile
-				readOnly={buffer.saving}
+				// why: a finished save or reload replaces the text, losing anything typed meanwhile
+				readOnly={buffer.busy}
 				onChange={buffer.setValue}
 			/>
 		</Box>

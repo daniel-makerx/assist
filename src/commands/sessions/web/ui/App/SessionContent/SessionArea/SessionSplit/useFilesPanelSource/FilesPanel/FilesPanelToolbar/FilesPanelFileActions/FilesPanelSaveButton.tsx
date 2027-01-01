@@ -1,8 +1,8 @@
 import Button from "@mui/material/Button";
-import { useSaveHotkey } from "../../../../../../AppShell/AppRoutes/NodeScopedFileView/FileView/useFileViewState/useSaveHotkey";
-import { formatChord } from "../../../../../../formatChord";
-import type { OpenFile } from "../../../../../../useOpenFile";
-import { useShortcut } from "../../../../../../useShortcut";
+import { useSaveHotkey } from "../../../../../../../AppShell/AppRoutes/NodeScopedFileView/FileView/useFileViewState/useSaveHotkey";
+import { formatChord } from "../../../../../../../formatChord";
+import type { OpenFile } from "../../../../../../../useOpenFile";
+import { useShortcut } from "../../../../../../../useShortcut";
 
 export function FilesPanelSaveButton({
 	buffer,
@@ -17,7 +17,7 @@ export function FilesPanelSaveButton({
 			size="small"
 			variant="outlined"
 			onClick={buffer.save}
-			disabled={buffer.saving || !buffer.dirty}
+			disabled={buffer.busy || !buffer.dirty}
 			title={`Save (${formatChord(chords[0])})`}
 			sx={{ flexShrink: 0 }}
 		>

@@ -1,12 +1,7 @@
 import { useSyncExternalStore } from "react";
-import type { useFileBuffer } from "./AppShell/AppRoutes/NodeScopedFileView/FileView/useFileViewState/useFileBuffer";
-import type { FileContentState } from "./fetchFileContent";
+import type { usePanelFile } from "./AppShell/AppRoutes/AppLayout/FilesPanelBuffers/SessionFileBuffer/OpenFileBuffer/usePanelFile";
 
-export type OpenFile = {
-	path: string;
-	state: FileContentState;
-	buffer: ReturnType<typeof useFileBuffer>;
-};
+export type OpenFile = { path: string } & ReturnType<typeof usePanelFile>;
 
 const files = new Map<string, OpenFile>();
 const changes = new EventTarget();

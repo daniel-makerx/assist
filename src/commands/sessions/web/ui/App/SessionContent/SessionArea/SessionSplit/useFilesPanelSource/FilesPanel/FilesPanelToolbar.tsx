@@ -7,8 +7,8 @@ import { DiffTreeToggle } from "../../../../../DiffContent/DiffToolbar/DiffTreeT
 import { DiffModeToggle } from "../../../../../DiffModeToggle";
 import { useSplitPanelContext } from "../../../../../SplitPanel/useSplitPanelContext";
 import type { OpenFile } from "../../../../../useOpenFile";
+import { FilesPanelFileActions } from "./FilesPanelToolbar/FilesPanelFileActions";
 import { FilesPanelPath } from "./FilesPanelToolbar/FilesPanelPath";
-import { FilesPanelSaveButton } from "./FilesPanelToolbar/FilesPanelSaveButton";
 
 const toolbarSx = {
 	flexShrink: 0,
@@ -22,14 +22,18 @@ const toolbarSx = {
 } as const;
 
 export function FilesPanelToolbar({
+	sessionId,
+	cwd,
 	path,
-	buffer,
+	file,
 	treeVisible,
 	onToggleTree,
 	onClose,
 }: {
+	sessionId: string;
+	cwd: string;
 	path: string | null;
-	buffer: OpenFile["buffer"] | undefined;
+	file: OpenFile | undefined;
 	treeVisible: boolean;
 	onToggleTree: () => void;
 	onClose: () => void;
@@ -40,8 +44,10 @@ export function FilesPanelToolbar({
 		<Box sx={toolbarSx}>
 			<DiffTreeToggle treeVisible={treeVisible} onToggleTree={onToggleTree} />
 			<DiffToolbarRule />
-			<FilesPanelPath path={path} dirty={buffer?.dirty ?? false} />
-			{buffer && <FilesPanelSaveButton buffer={buffer} />}
+			<FilesPanelPath path={path} dirty={file?.buffer.dirty ?? false} />
+			{file && (
+				<FilesPanelFileActions sessionId={sessionId} cwd={cwd} file={file} />
+			)}
 			<DiffToolbarRule />
 			{onToggleMode && (
 				<DiffModeToggle
