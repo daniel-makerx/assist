@@ -3,6 +3,7 @@ import { readStdin } from "../lib/readStdin";
 import { currentExecutionIdentity } from "../shared/currentExecutionIdentity";
 import type { NativeToolCall } from "../shared/harnessAdapters/types";
 import { piAdapter } from "../shared/harnessAdapters/piAdapter";
+import { piGate } from "./piHook/piGate";
 import { decideToolOperations } from "./toolPolicy/decideToolOperations";
 import { logPolicyDeny } from "./toolPolicy/logPolicyDeny";
 
@@ -41,7 +42,7 @@ export async function piHook(): Promise<void> {
 				decision: decision.permissionDecision,
 				reason: decision.permissionDecisionReason,
 			}
-		: { decision: operations[0].kind === "command" ? "gate" : "allow" };
+		: { decision: operations[0].kind === "command" ? piGate() : "allow" };
 
 	console.log(JSON.stringify(output));
 }

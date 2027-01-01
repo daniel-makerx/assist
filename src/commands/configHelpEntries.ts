@@ -23,6 +23,7 @@ import { mermaidConfigHelp } from "./mermaid/mermaidConfigHelp";
 import { miroConfigHelp } from "./miro/miroConfigHelp";
 import { newsConfigHelp } from "./news/newsConfigHelp";
 import { nextConfigHelp } from "./sessions/nextConfigHelp";
+import { piHookConfigHelp } from "./piHook/piHookConfigHelp";
 import { prsConfigHelp } from "./prs/prsConfigHelp";
 import { ravendbConfigHelp } from "./ravendb/ravendbConfigHelp";
 import { readTimeConfigHelp } from "./readTime/readTimeConfigHelp";
@@ -69,6 +70,7 @@ export const configHelpEntries: ConfigHelpEntry[] = [
 	...miroConfigHelp,
 	...newsConfigHelp,
 	...nextConfigHelp,
+	...piHookConfigHelp,
 	...prsConfigHelp,
 	...ravendbConfigHelp,
 	...readTimeConfigHelp,

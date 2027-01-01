@@ -520,6 +520,7 @@ const assistConfigShape = {
 			engine: harnessKindSchema.default("claude"),
 			exposeCodexActions: z.boolean().optional(),
 			exposePiActions: z.boolean().optional(),
+			piAutoMode: z.boolean().optional(),
 			codexModel: z.string().optional(),
 			claudeSdkChrome: z.boolean().optional(),
 			defaults: z

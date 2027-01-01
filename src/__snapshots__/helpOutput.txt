@@ -895,6 +895,9 @@ decision, auto-approving read-only CLI commands via the shared cli-hook allowlis
 Options:
   -h, --help  display help for command
 
+Config:
+  assist config set harness.piAutoMode <true|false> # when true, pi runs any command that no deny rule blocks without prompting; defaults to false. Committed in a repo's assist.yml, it applies to everyone who runs pi through assist there
+
 === assist edit-hook --help
 Usage: assist edit-hook [options]
 

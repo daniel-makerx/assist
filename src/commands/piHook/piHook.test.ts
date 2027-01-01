@@ -21,6 +21,8 @@ vi.mock("../../shared/isApprovedRead", () => ({
 	isApprovedRead: (cmd: string, tool: string) => mockIsApprovedRead(cmd, tool),
 }));
 
+vi.mock("./piGate", () => ({ piGate: () => "gate" }));
+
 import { piHook } from "../piHook";
 
 function captureOutput() {
