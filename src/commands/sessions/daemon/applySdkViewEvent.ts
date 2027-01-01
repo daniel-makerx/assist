@@ -15,7 +15,8 @@ export function applySdkViewEvent(
 			`session ${session.id} sdk activity: ${sdkActivityLogText(event.text)}`,
 		);
 	} else if (event.kind === "elapsed") {
-		session.sdkActivityElapsed = event.seconds ?? undefined;
+		session.sdkActivityStartedAt =
+			event.seconds === null ? undefined : Date.now() - event.seconds * 1000;
 	} else if (event.kind === "process") {
 		session.sdkProcess = event.process ?? undefined;
 	} else if (event.kind === "queued") {

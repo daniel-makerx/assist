@@ -2,8 +2,6 @@ import { formatToolElapsed } from "../../../../../../../../shared/formatToolElap
 import { useTickingSeconds } from "./useTickingSeconds";
 
 export function RunningMeta({ startedAt }: { startedAt: number }) {
-	const seconds = useTickingSeconds(
-		Math.floor((Date.now() - startedAt) / 1000),
-	);
+	const seconds = useTickingSeconds(startedAt);
 	return <span>Running · {formatToolElapsed(seconds ?? 0)}</span>;
 }

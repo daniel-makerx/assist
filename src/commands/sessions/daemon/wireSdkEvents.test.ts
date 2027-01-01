@@ -1,7 +1,8 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { makeSession } from "../../../test/mothers/makeSession";
 import { daemonLog } from "./daemonLog";
 import { createSdkSessionProcess } from "./sdk/createSdkSessionProcess";
+import { toSessionInfo } from "./toSessionInfo";
 import { wireSdkEvents } from "./wireSdkEvents";
 
 vi.mock("./daemonLog", () => ({ daemonLog: vi.fn() }));
@@ -14,6 +15,10 @@ function sdkSession(status: "running" | "waiting" | "done") {
 	wireSdkEvents(session, onStatusChange, notify);
 	return { control, session, onStatusChange, notify };
 }
+
+afterEach(() => {
+	vi.useRealTimers();
+});
 
 describe("wireSdkEvents", () => {
 	it("sets the session status from SDK turn events", () => {
@@ -35,6 +40,19 @@ describe("wireSdkEvents", () => {
 		control.emit({ kind: "activity", text: null });
 		expect(session.sdkActivity).toBeUndefined();
 		expect(notify).toHaveBeenCalledTimes(2);
+	});
+
+	it("records when the step started and clears it with the elapsed time", () => {
+		vi.useFakeTimers({ now: 100_000 });
+		const { control, session } = sdkSession("running");
+		control.emit({ kind: "elapsed", seconds: 0 });
+		expect(session.sdkActivityStartedAt).toBe(100_000);
+		vi.advanceTimersByTime(30_000);
+		expect(toSessionInfo(session).sdkActivityStartedAt).toBe(100_000);
+		control.emit({ kind: "elapsed", seconds: 12 });
+		expect(session.sdkActivityStartedAt).toBe(118_000);
+		control.emit({ kind: "elapsed", seconds: null });
+		expect(session.sdkActivityStartedAt).toBeUndefined();
 	});
 
 	it("logs a long multi-line activity as one short line, but keeps it whole", () => {

@@ -137,7 +137,7 @@ describe("SdkTail", () => {
 					sdk: true,
 					status: "running",
 					sdkActivity: "Working · Bash",
-					sdkActivityElapsed: 58,
+					sdkActivityStartedAt: Date.now() - 58_000,
 				})}
 			/>,
 		);
@@ -150,23 +150,23 @@ describe("SdkTail", () => {
 		);
 	});
 
-	it("restarts the elapsed time when only the activity changes", () => {
+	it("restarts the elapsed time when the session moves to a different step", () => {
 		vi.useFakeTimers();
-		const tail = (sdkActivity: string) => (
+		const tail = (sdkActivity: string, sdkActivityStartedAt: number) => (
 			<SdkTail
 				session={makeSessionInfo({
 					sdk: true,
 					status: "running",
 					sdkActivity,
-					sdkActivityElapsed: 0,
+					sdkActivityStartedAt,
 				})}
 			/>
 		);
-		const { rerender } = render(tail("Working · Thinking"));
+		const { rerender } = render(tail("Working · Thinking", Date.now()));
 		act(() => vi.advanceTimersByTime(5000));
 		expect(screen.getByRole("status").textContent).toContain("Thinking · 5s");
 
-		rerender(tail("Working · Writing reply"));
+		rerender(tail("Working · Writing reply", Date.now()));
 		expect(screen.getByRole("status").textContent).toContain(
 			"Writing reply · 0s",
 		);
@@ -176,6 +176,62 @@ describe("SdkTail", () => {
 		);
 	});
 
+	it("keeps counting a step while its row is unmounted", () => {
+		vi.useFakeTimers();
+		const session = makeSessionInfo({
+			sdk: true,
+			status: "running",
+			sdkActivity: "Working · bash",
+			sdkActivityStartedAt: Date.now(),
+		});
+		const { unmount } = render(<SdkTail session={session} />);
+		act(() => vi.advanceTimersByTime(20_000));
+		expect(screen.getByRole("status").textContent).toContain("bash · 20s");
+
+		unmount();
+		vi.advanceTimersByTime(15_000);
+		render(<SdkTail session={session} />);
+		expect(screen.getByRole("status").textContent).toContain("bash · 35s");
+	});
+
+	it("shows each session's own time when both are on the same step", () => {
+		vi.useFakeTimers();
+		const tail = (id: string, secondsAgo: number) => {
+			const session = makeSessionInfo({
+				id,
+				sdk: true,
+				status: "running",
+				sdkActivity: "Working · bash",
+				sdkActivityStartedAt: Date.now() - secondsAgo * 1000,
+			});
+			return <SdkTail session={session} />;
+		};
+		const first = tail("s1", 40);
+		const second = tail("s2", 5);
+		const { rerender } = render(first);
+		expect(screen.getByRole("status").textContent).toContain("bash · 40s");
+		act(() => vi.advanceTimersByTime(3000));
+		rerender(second);
+		expect(screen.getByRole("status").textContent).toContain("bash · 8s");
+		act(() => vi.advanceTimersByTime(2000));
+		rerender(first);
+		expect(screen.getByRole("status").textContent).toContain("bash · 45s");
+	});
+
+	it("never counts below zero when the daemon's clock is ahead", () => {
+		render(
+			<SdkTail
+				session={makeSessionInfo({
+					sdk: true,
+					status: "running",
+					sdkActivity: "Working · bash",
+					sdkActivityStartedAt: Date.now() + 5000,
+				})}
+			/>,
+		);
+		expect(screen.getByRole("status").textContent).toContain("bash · 0s");
+	});
+
 	it("shows the leaf process command and IO rate after the elapsed time", () => {
 		render(
 			<SdkTail
@@ -183,7 +239,7 @@ describe("SdkTail", () => {
 					sdk: true,
 					status: "running",
 					sdkActivity: "Working · Bash",
-					sdkActivityElapsed: 58,
+					sdkActivityStartedAt: Date.now() - 58_000,
 					sdkProcess: { command: "curl -O big.iso", ioBytesPerSec: 20480 },
 				})}
 			/>,
@@ -224,7 +280,7 @@ describe("SdkTail", () => {
 					sdk: true,
 					status: "running",
 					sdkInterrupting: true,
-					sdkActivityElapsed: 58,
+					sdkActivityStartedAt: Date.now() - 58_000,
 				})}
 			/>,
 		);

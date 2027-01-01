@@ -1,23 +1,15 @@
-import { useEffect, useState } from "react";
+import { useEffect, useReducer } from "react";
 
-type Anchor = { seconds: number; at: number; step?: string };
-
-/** Counts up from `seconds`, restarting when `seconds` or `step` changes. */
+/** Whole seconds since `startedAt` (epoch ms), re-rendering every second. */
 export function useTickingSeconds(
-	seconds: number | undefined,
-	step?: string,
+	startedAt: number | undefined,
 ): number | undefined {
-	const [anchor, setAnchor] = useState<Anchor>();
-	const [now, setNow] = useState(() => Date.now());
+	const [, tick] = useReducer((ticks: number) => ticks + 1, 0);
 	useEffect(() => {
-		if (seconds === undefined) return;
-		const at = Date.now();
-		setAnchor({ seconds, at, step });
-		setNow(at);
-		const timer = setInterval(() => setNow(Date.now()), 1000);
+		if (startedAt === undefined) return;
+		const timer = setInterval(tick, 1000);
 		return () => clearInterval(timer);
-	}, [seconds, step]);
-	if (seconds === undefined) return undefined;
-	if (anchor?.seconds !== seconds || anchor.step !== step) return seconds;
-	return seconds + Math.max(0, Math.floor((now - anchor.at) / 1000));
+	}, [startedAt]);
+	if (startedAt === undefined) return undefined;
+	return Math.max(0, Math.floor((Date.now() - startedAt) / 1000));
 }

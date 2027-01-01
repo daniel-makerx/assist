@@ -14,7 +14,7 @@ export function toSessionViewInfo({
 	pendingStart,
 	drivenStart,
 	sdkActivity,
-	sdkActivityElapsed,
+	sdkActivityStartedAt,
 	sdkProcess,
 	sdkQueued,
 	sdkPending,
@@ -28,7 +28,7 @@ export function toSessionViewInfo({
 	return {
 		sdk: pty?.sdk || (!pty && pendingStart && drivenStart) ? true : undefined,
 		sdkActivity,
-		sdkActivityElapsed,
+		sdkActivityStartedAt,
 		sdkProcess,
 		sdkQueued,
 		sdkPending,

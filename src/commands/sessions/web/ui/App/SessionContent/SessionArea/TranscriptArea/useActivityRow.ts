@@ -12,9 +12,8 @@ export function useActivityRow(session: SessionInfo) {
 	const activity = activityText(session);
 	const elapsed = useTickingSeconds(
 		activity && !session.sdkInterrupting
-			? session.sdkActivityElapsed
+			? session.sdkActivityStartedAt
 			: undefined,
-		activity,
 	);
 	if (!activity) return undefined;
 	return {

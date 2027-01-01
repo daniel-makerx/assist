@@ -4,7 +4,7 @@ import type { SdkWorkflowView } from "./SdkWorkflowView";
 
 export type SdkViewState = {
 	sdkActivity?: string;
-	sdkActivityElapsed?: number;
+	sdkActivityStartedAt?: number;
 	sdkProcess?: SdkProcessInfo;
 	sdkQueued?: string[];
 	sdkPending?: string[];
